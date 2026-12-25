@@ -1049,6 +1049,13 @@ final class HomeboardAPI {
     )
   }
 
+  func reportSharedContent(accessToken: String, boardId: String, kind: String, itemId: String,
+                           reason: ContentReportReason, details: String) async throws {
+    let _: DiscardedResponse = try await requestBackend(
+      path: "/api/mobile/boards/\(boardId)/reports", method: "POST", accessToken: accessToken,
+      body: ["kind": kind, "itemId": itemId, "reason": reason.rawValue, "details": details])
+  }
+
   func reportMessage(
     accessToken: String,
     boardId: String,
@@ -1194,6 +1201,7 @@ final class HomeboardAPI {
     )
   }
 
+#if DEBUG
   func createAdvisorFundingIntent(
     accessToken: String,
     boardId: String,
@@ -1207,6 +1215,7 @@ final class HomeboardAPI {
     )
   }
 
+#endif
   func addListing(accessToken: String, boardId: String, listing: ListingPreview) async throws -> MobileBoardLoadResponse {
     try await requestBackend(
       path: "/api/mobile/boards/\(boardId)/listings",
@@ -1921,8 +1930,8 @@ final class HomeboardAPI {
   func deleteAccount(
     accessToken: String,
     appleAuthorizationCode: String? = nil
-  ) async throws {
-    let _: EmptyResponse = try await requestBackend(
+  ) async throws -> AccountDeletionResult {
+    try await requestBackend(
       path: "/api/mobile/account",
       method: "DELETE",
       accessToken: accessToken,
@@ -2138,6 +2147,24 @@ final class HomeboardAPI {
 }
 
 private struct EmptyRequestBody: Encodable {}
+struct AccountDeletionResult: Decodable {
+  let ok: Bool
+  let authCleanupPending: Bool?
+  let appleRevoked: Bool?
+  let appleRevocationRequired: Bool?
+
+  func notice(usedApple: Bool) -> String {
+    guard ok else { return "We couldn't confirm deletion. Contact support@joinhomeboard.com." }
+    var text = authCleanupPending == true
+      ? "Your Homeboard data was deleted. Sign-in cleanup is pending. Contact support@joinhomeboard.com if you need help."
+      : "Your Homeboard account and data were deleted."
+    if (usedApple || appleRevocationRequired == true) && appleRevoked != true {
+      text += " To finish disconnecting Apple, open Settings → your name → Sign in with Apple → Homeboard and remove access."
+    }
+    return text
+  }
+}
+
 private struct EmptyResponse: Decodable { var ok: Bool }
 private struct DiscardedResponse: Decodable {}
 

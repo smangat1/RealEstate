@@ -10,8 +10,10 @@ import {
   getAppleRevokeConfiguration,
   revokeAppleAuthorizationCode,
 } from "@/lib/apple-revoke";
+import { DEMO_OWNER_EMAIL } from "@/lib/demo-roommate-seed";
 import { requireMobileAppUser } from "@/lib/mobile-auth";
 import { sendOperationalAlert } from "@/lib/monitoring";
+import { prisma } from "@/lib/prisma";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const schema = z.object({
@@ -21,10 +23,21 @@ const schema = z.object({
 export async function DELETE(request: Request) {
   try {
     const user = await requireMobileAppUser(request);
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { isDemoAccount: true, email: true },
+    });
+    if (dbUser?.isDemoAccount || dbUser?.email?.toLowerCase() === DEMO_OWNER_EMAIL) {
+      return NextResponse.json(
+        { error: "The shared review account cannot be deleted. Sign in with Apple to test account deletion." },
+        { status: 403 },
+      );
+    }
     const parsed = schema.safeParse(await request.json().catch(() => ({})));
     if (!parsed.success) return NextResponse.json({ error: "Invalid deletion request." }, { status: 400 });
+    const appleRevocationRequired = user.authProviders.includes("apple");
     let appleRevoked = false;
-    if (user.authProviders.includes("apple") && parsed.data.appleAuthorizationCode) {
+    if (appleRevocationRequired && parsed.data.appleAuthorizationCode) {
       const configuration = getAppleRevokeConfiguration();
       if (!configuration) {
         await sendOperationalAlert(new Error("Apple token revocation is not configured."), {
@@ -89,7 +102,7 @@ export async function DELETE(request: Request) {
         }
       }
 
-      return NextResponse.json({ ok: true, authCleanupPending, appleRevoked });
+      return NextResponse.json({ ok: true, authCleanupPending, appleRevoked, appleRevocationRequired });
     } catch (error) {
       if (user.authUserId && authDeletionMarked && !applicationDataDeleted) {
         const { error: rollbackError } = await supabaseAdmin.auth.admin.updateUserById(

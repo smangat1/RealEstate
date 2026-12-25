@@ -353,3 +353,29 @@ test("release verification scans tracked secrets and attaches correlation IDs", 
   assert.match(workflow, /npm run verify/);
   assert.match(workflow, /npm run prisma:validate/);
 });
+
+test("unapproved contact/photo scraping is disabled and website/privacy/manifests match sharing", () => {
+  const contentJs = read("ios/HomeboardNative/HomeboardSafariExtension/Resources/content.js");
+  const preprocessor = read("ios/HomeboardNative/HomeboardShareExtension/SharePreprocessor.js");
+  const extensionSync = read("ios/HomeboardNative/HomeboardNative/Shared/HomeboardExtensionSync.swift");
+  const privacy = read("app/privacy/page.tsx");
+  const page = read("app/page.tsx");
+  const macPage = read("app/mac/page.tsx");
+  const manifest = read("ios/HomeboardNative/HomeboardNative/Resources/PrivacyInfo.xcprivacy");
+  const sharedManifest = read("ios/HomeboardNative/SharedPrivacy/PrivacyInfo.xcprivacy");
+
+  assert.match(contentJs, /const contact = null;/);
+  assert.match(contentJs, /imageURL: null,/);
+  assert.match(preprocessor, /imageURL: null,/);
+  assert.match(extensionSync, /imageUrl: nil,\s*agentName: nil,\s*agentPhone: nil,\s*agentEmail: nil,\s*brokerage: nil/);
+  assert.doesNotMatch(`${page}\n${macPage}`, /automated outreach and texting with agents|no data captured outside of saved listings/);
+  assert.match(privacy, /Apple&apos;s Maps service/);
+  assert.match(privacy, /disabled on iPhone/);
+  assert.match(privacy, /Equivalent safeguards/);
+  assert.match(privacy, /Share crash\s+diagnostics/);
+  assert.match(privacy, /for 7 days/);
+  assert.match(manifest, /NSPrivacyCollectedDataTypePhotosOrVideos/);
+  assert.doesNotMatch(manifest, /NSPrivacyCollectedDataTypePhotosorVideos/);
+  assert.match(manifest, /1C8F\.1/);
+  assert.match(sharedManifest, /1C8F\.1/);
+});

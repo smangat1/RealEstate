@@ -460,11 +460,11 @@ enum HomeboardExtensionSyncClient {
         modelInsights: listing.modelInsights,
         description: listing.summary,
         sourceUrl: listing.canonicalURL ?? listing.url,
-        imageUrl: listing.imageURL,
-        agentName: listing.agentName,
-        agentPhone: listing.agentPhone,
-        agentEmail: listing.agentEmail,
-        brokerage: listing.brokerage
+        imageUrl: nil,
+        agentName: nil,
+        agentPhone: nil,
+        agentEmail: nil,
+        brokerage: nil
       )
     )
     let _: SaveResponse = try await decodedResponse(for: request)

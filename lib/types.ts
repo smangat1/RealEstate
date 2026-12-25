@@ -243,6 +243,7 @@ export type ListingContactInfo = {
 };
 
 export type BoardListingRecord = {
+  contentAuthorId?: string | null;
   id: string;
   boardId: string;
   listingId: string;
@@ -438,6 +439,7 @@ export type BoardListingVoteRecord = {
 };
 
 export type BoardListingCommentRecord = {
+  authorUserId?: string | null;
   id: string;
   boardListingId: string;
   roommateId: string;

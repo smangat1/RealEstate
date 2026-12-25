@@ -162,7 +162,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
             actorType: "roommate",
             actorName: user.displayName,
             eventType: "chat_message",
-            content: `${user.displayName} said: ${parsed.data.content}`,
+            content: "A new group message was posted.",
           },
         }),
         prisma.chatMessage.create({
@@ -304,7 +304,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
             actorType: "roommate",
             actorName: user.displayName,
             eventType: "chat_message",
-            content: `${user.displayName} said: ${parsed.data.content}`,
+            content: "A new group message was posted.",
           },
         }),
         prisma.chatMessage.create({

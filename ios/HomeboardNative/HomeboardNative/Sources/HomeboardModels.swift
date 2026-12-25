@@ -389,6 +389,7 @@ struct ListingPreview: Identifiable, Hashable, Codable {
   var generatedSearches: [GeneratedListingSearchLink] = []
   var verification: ListingVerificationSummary = .unverified
   var freshness: ListingFreshnessSummary = ListingFreshnessSummary()
+  var contentAuthorId: String? = nil
   var groupNote: String = ""
   var photoURL: String = ""
   var unit: String = ""
@@ -499,6 +500,7 @@ struct ListingPreview: Identifiable, Hashable, Codable {
     case generatedSearches
     case verification
     case freshness
+    case contentAuthorId
     case groupNote
     case photoURL = "photoUrl"
     case unit
@@ -543,6 +545,7 @@ struct ListingPreview: Identifiable, Hashable, Codable {
     generatedSearches = try container.decodeIfPresent([GeneratedListingSearchLink].self, forKey: .generatedSearches) ?? []
     verification = try container.decodeIfPresent(ListingVerificationSummary.self, forKey: .verification) ?? .unverified
     freshness = try container.decodeIfPresent(ListingFreshnessSummary.self, forKey: .freshness) ?? ListingFreshnessSummary()
+    contentAuthorId = try container.decodeIfPresent(String.self, forKey: .contentAuthorId)
     groupNote = try container.decodeIfPresent(String.self, forKey: .groupNote) ?? ""
     photoURL = try container.decodeIfPresent(String.self, forKey: .photoURL) ?? ""
     unit = try container.decodeIfPresent(String.self, forKey: .unit) ?? ""
@@ -636,6 +639,7 @@ struct ListingReaction: Identifiable, Hashable, Codable {
 }
 
 struct ListingComment: Identifiable, Hashable, Codable {
+  var authorUserId: String? = nil
   var id: String
   var name: String
   var content: String
@@ -1157,6 +1161,7 @@ enum AdvisorListingRanker {
 }
 
 struct BoardExpense: Identifiable, Hashable, Codable {
+  var contentAuthorId: String? = nil
   var id: String
   var description: String
   var category: String

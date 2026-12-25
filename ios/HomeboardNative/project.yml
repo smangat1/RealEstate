@@ -6,10 +6,6 @@ options:
 settings:
   base:
     SWIFT_VERSION: 5.0
-packages:
-  Stripe:
-    url: https://github.com/stripe/stripe-ios
-    from: 24.0.0
 targets:
   HomeboardNative:
     type: application
@@ -63,8 +59,6 @@ targets:
         HOMEBOARD_APP_COMMIT: local
         HOMEBOARD_BUILD_CHANNEL: production
         HOMEBOARD_PUBLIC_WEB_URL: "https://real-estate-samyanmangat-6662s-projects.vercel.app"
-        # Public pk_test_/pk_live_ key. Override this build setting locally or in CI.
-        HOMEBOARD_STRIPE_PUBLISHABLE_KEY: ""
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 4SSAVHCM6U
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
@@ -82,13 +76,13 @@ targets:
       - target: HomeboardShareExtension
       - target: HomeboardActionExtension
       - target: HomeboardSafariExtension
-      - package: Stripe
-        product: StripePaymentSheet
   HomeboardShareExtension:
     type: app-extension
     platform: iOS
     deploymentTarget: "17.0"
     sources:
+      - path: SharedPrivacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: HomeboardShareExtension/ShareBootProbe.m
       - path: HomeboardShareExtension/CompactShareViewController.swift
       - path: HomeboardShareExtension/ShareViewController.swift
@@ -126,6 +120,8 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources:
+      - path: SharedPrivacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: HomeboardShareExtension/ShareBootProbe.m
       - path: HomeboardShareExtension/CompactShareViewController.swift
       - path: HomeboardShareExtension/SharePreprocessor.js
@@ -160,6 +156,8 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources:
+      - path: SharedPrivacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: HomeboardSafariExtension/SafariWebExtensionHandler.swift
       - path: HomeboardNative/Shared/HomeboardSharedImportStore.swift
       - path: HomeboardNative/Shared/HomeboardListingIntelligence.swift
@@ -189,6 +187,8 @@ targets:
     platform: macOS
     deploymentTarget: "14.0"
     sources:
+      - path: SharedPrivacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: HomeboardMac/HomeboardMacApp.swift
       - path: HomeboardMac/Resources/Assets.xcassets
         buildPhase: resources
@@ -222,6 +222,8 @@ targets:
     platform: macOS
     deploymentTarget: "14.0"
     sources:
+      - path: SharedPrivacy/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: HomeboardSafariExtension/SafariWebExtensionHandler.swift
       - path: HomeboardNative/Shared/HomeboardSharedImportStore.swift
       - path: HomeboardNative/Shared/HomeboardListingIntelligence.swift

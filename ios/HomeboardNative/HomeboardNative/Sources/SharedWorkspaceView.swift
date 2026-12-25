@@ -2609,12 +2609,11 @@ struct SharedGroupView: View {
               )
             } else {
               ForEach(people) { member in
-                Button {
-                  selectedMember = member
-                } label: {
-                  SharedMemberRow(member: member)
+                HStack {
+                  Button { selectedMember = member } label: { SharedMemberRow(member: member) }
+                    .buttonStyle(HomeboardAreaButtonStyle())
+                  BoardSafetyMenu(kind: "member", id: member.userId, author: member.userId)
                 }
-                .buttonStyle(HomeboardAreaButtonStyle())
               }
             }
           }
@@ -2821,10 +2820,12 @@ struct SharedUpdatesView: View {
               .sharedCoachmarkTarget("updates-decisions")
               .id("updates-guide-decisions")
 
+            #if DEBUG
             if appModel.isAdvisorFeatureEnabled {
               AdvisorWalletPanel()
                 .id("advisor-wallet")
             }
+            #endif
 
             SharedSectionTitle(
               title: "Conversation",
@@ -2926,7 +2927,7 @@ struct SharedUpdatesView: View {
 
         if !appModel.isAdvisorFeatureEnabled && isCompleteAdvisorCommand(updateDraft) {
           Label(
-            "Advisor isn't available in this beta. Your draft will stay here.",
+            "Advisor is unavailable in this version. Your draft will stay here.",
             systemImage: "info.circle.fill"
           )
           .font(.caption.weight(.semibold))
@@ -3138,7 +3139,7 @@ struct SharedUpdatesView: View {
 
     let advisorCommand = isCompleteAdvisorCommand(message) || isReplyingToAdvisor
     if advisorCommand, !appModel.isAdvisorFeatureEnabled {
-      appModel.boardError = "Advisor isn't available in this beta. Your message is still in the composer."
+      appModel.boardError = "Advisor is unavailable in this version. Your message is still in the composer."
       updateFieldFocused = true
       return
     }
@@ -3830,6 +3831,7 @@ struct SharedSetupView: View {
   @State private var showsRecentlyDeleted = false
   @State private var titleDraft = ""
   @State private var showsBoardExitConfirmation = false
+  @AppStorage(PendingNativeDiagnostics.consentKey) private var shareDiagnostics = false
   @State private var showsAccountDeletionConfirmation = false
   @State private var showsBugReport = false
   @State private var showsNotificationSettings = false
@@ -3919,6 +3921,18 @@ struct SharedSetupView: View {
             .accessibilityIdentifier("homeboard.settings.blockedUsers")
 
             SharedDivider()
+
+            Toggle(isOn: $shareDiagnostics) {
+              VStack(alignment: .leading, spacing: 4) {
+                Text("Share crash diagnostics")
+                Text("Optional. Send crash and hang reports to Homeboard and its error monitoring service to help fix problems. Turn off to clear queued reports.")
+                  .font(.caption).foregroundStyle(HomeboardPalette.secondaryText)
+              }
+            }
+            .padding()
+            .onChange(of: shareDiagnostics) { _, enabled in
+              if !enabled { PendingNativeDiagnostics.resetConsent() }
+            }
 
             SharedSettingsRow(icon: "ladybug.fill", title: "Saw a bug?", subtitle: "Send the details and keep the tracking ID") {
               showsBugReport = true
@@ -4158,7 +4172,7 @@ struct SharedSetupView: View {
       Button("Delete account permanently", role: .destructive) { appModel.deleteAccount() }
       Button("Cancel", role: .cancel) {}
     } message: {
-      Text("This removes your account, owned boards, memberships, saved listings, and shared profile data. This cannot be undone. You'll be asked to confirm with Apple so we can disconnect Homeboard from your Apple ID.")
+      Text("This removes your account, owned boards, memberships, saved listings, and shared profile data. This cannot be undone. If you used Sign in with Apple, confirm with Apple to disconnect Homeboard.")
     }
   }
 
@@ -4177,10 +4191,57 @@ struct SharedSetupView: View {
   }
 }
 
+struct BoardSafetyMenu: View {
+  @Environment(AppModel.self) private var appModel
+  let kind: String
+  let id: String
+  let author: String?
+  var hasPhoto: Bool = false
+  @State private var reportKind: String?
+  @State private var blocking = false
+  @State private var outcome: String?
+
+  var body: some View {
+    if !id.isEmpty, author == nil || author != appModel.account?.id {
+      Menu {
+        Button("Report \(kind)", systemImage: "flag") { reportKind = kind }
+        if hasPhoto && kind == "listing" {
+          Button("Report photo", systemImage: "photo.badge.exclamationmark") { reportKind = "photo" }
+        }
+        if let author, !author.isEmpty {
+          Button("Block contributor", systemImage: "person.crop.circle.badge.xmark", role: .destructive) { blocking = true }
+        }
+      } label: {
+        Image(systemName: "flag").frame(width: 44, height: 44).contentShape(Rectangle())
+      }
+      .accessibilityLabel("Safety options for \(kind)")
+      .sheet(isPresented: Binding(get: { reportKind != nil }, set: { if !$0 { reportKind = nil } })) {
+        SharedReportMessageSheet(message: nil, kind: reportKind ?? kind, targetId: id)
+      }
+      .confirmationDialog("Block this contributor? Their messages and attributed content will be hidden. Shared balances will remain.", isPresented: $blocking, titleVisibility: .visible) {
+        Button("Block contributor", role: .destructive) {
+          guard let author else { return }
+          Task {
+            let name = appModel.board.members.first { $0.userId == author }?.name ?? "Member"
+            if !(await appModel.blockMember(id: author, name: name)) {
+              outcome = appModel.boardError ?? "Unable to block contributor."
+            }
+          }
+        }
+      }
+      .alert("Block contributor", isPresented: Binding(get: { outcome != nil }, set: { if !$0 { outcome = nil } })) {
+        Button("OK") { outcome = nil }
+      } message: { Text(outcome ?? "") }
+    }
+  }
+}
+
 private struct SharedReportMessageSheet: View {
   @Environment(AppModel.self) private var appModel
   @Environment(\.dismiss) private var dismiss
-  let message: BoardMessage
+  let message: BoardMessage?
+  var kind = "message"
+  var targetId = ""
   @State private var reason: ContentReportReason = .harassment
   @State private var details = ""
   @State private var isSubmitting = false
@@ -4192,7 +4253,7 @@ private struct SharedReportMessageSheet: View {
         WorkspaceBackgroundView()
         ScrollView {
           VStack(alignment: .leading, spacing: 18) {
-            Text("Why are you reporting this message?")
+            Text("Why are you reporting this \(kind)?")
               .font(.title3.weight(.bold))
               .foregroundStyle(HomeboardPalette.primaryText)
               .fixedSize(horizontal: false, vertical: true)
@@ -4261,7 +4322,7 @@ private struct SharedReportMessageSheet: View {
           .padding(20)
         }
       }
-      .navigationTitle("Report message")
+      .navigationTitle("Report \(kind)")
       .navigationBarTitleDisplayMode(.inline)
     }
   }
@@ -4271,7 +4332,12 @@ private struct SharedReportMessageSheet: View {
     isSubmitting = true
     errorMessage = nil
     Task {
-      let succeeded = await appModel.reportMessage(message, reason: reason, details: details)
+      let succeeded: Bool
+      if let message {
+        succeeded = await appModel.reportMessage(message, reason: reason, details: details)
+      } else {
+        succeeded = await appModel.reportSharedContent(kind: kind, id: targetId, reason: reason, details: details)
+      }
       isSubmitting = false
       if succeeded { dismiss() }
       else { errorMessage = appModel.boardError ?? "The report could not be submitted. Please try again." }
@@ -4288,9 +4354,14 @@ private struct SharedBlockedUsersSheet: View {
       ZStack {
         WorkspaceBackgroundView()
         Group {
-          if appModel.isBlockedUsersLoading && appModel.blockedUsers.isEmpty {
+          if appModel.isBlockedUsersLoading {
             ProgressView("Loading blocked users…")
               .tint(HomeboardPalette.accent)
+          } else if let error = appModel.blockedUsersError {
+            VStack {
+              Text(error)
+              Button("Try again") { Task { await appModel.loadBlockedUsers() } }
+            }.padding()
           } else if appModel.blockedUsers.isEmpty {
             SharedInlineEmpty(
               icon: "person.crop.circle.badge.checkmark",
@@ -7616,7 +7687,7 @@ struct SharedListingDetailView: View {
     ScrollView(.vertical, showsIndicators: false) {
       VStack(spacing: 0) {
         ZStack(alignment: .top) {
-          SharedListingArtwork(listing: listing, height: 318, cornerRadius: 0)
+          SharedListingArtwork(listing: liveListing, height: 318, cornerRadius: 0)
 
           LinearGradient(
             colors: [Color.black.opacity(0.52), .clear, Color.black.opacity(0.82)],
@@ -7639,7 +7710,14 @@ struct SharedListingDetailView: View {
 
             Spacer()
 
-            if let sourceURL = URL(string: listing.sourceURL), !listing.sourceURL.isEmpty {
+            BoardSafetyMenu(
+              kind: "listing",
+              id: liveListing.id,
+              author: liveListing.contentAuthorId,
+              hasPhoto: !liveListing.photoURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            )
+              .foregroundStyle(.white).background(.ultraThinMaterial).clipShape(Circle())
+            if let sourceURL = URL(string: liveListing.sourceURL), !liveListing.sourceURL.isEmpty {
               ShareLink(item: sourceURL) {
                 Image(systemName: "square.and.arrow.up")
                   .font(.subheadline.weight(.bold))
@@ -7834,9 +7912,11 @@ struct SharedListingDetailView: View {
 
             ForEach(liveListing.comments) { comment in
               VStack(alignment: .leading, spacing: 4) {
-                Text(comment.name)
-                  .font(.caption.weight(.bold))
-                  .foregroundStyle(HomeboardPalette.accent)
+                HStack {
+                  Text(comment.name).font(.caption.bold()).foregroundStyle(HomeboardPalette.accent)
+                  Spacer()
+                  BoardSafetyMenu(kind: "comment", id: comment.id, author: comment.authorUserId)
+                }
                 Text(comment.content)
                   .font(.subheadline)
                   .foregroundStyle(HomeboardPalette.primaryText)

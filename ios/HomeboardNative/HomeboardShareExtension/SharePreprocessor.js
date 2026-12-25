@@ -1058,14 +1058,8 @@ HomeboardSharePreprocessor.prototype = {
         number(best(["bathrooms", "baths", "bathCount", "minBaths", "numberOfBathrooms"])),
         number(bathMatch?.[1])
       ),
-      imageURL: first(
-        absoluteWebURL(meta('meta[property="og:image:secure_url"]')),
-        absoluteWebURL(meta('meta[property="og:image"]')),
-        absoluteWebURL(meta('meta[name="twitter:image"]')),
-        absoluteWebURL(document.querySelector('link[rel~="image_src"]')?.href),
-        structuredImageURL(best(["image", "primaryImageOfPage", "thumbnailUrl"])),
-        visibleListingImageURL()
-      ),
+      // Unapproved third-party listing photo imports are disabled.
+      imageURL: null,
       summary: first(meta('meta[property="og:description"]'), meta('meta[name="description"]')),
       listingScope: isBuildingPage ? "building" : "unit",
       pageEvidence: pageEvidence(),

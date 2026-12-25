@@ -1364,7 +1364,8 @@
     const factCount = [address, price, bedrooms, bathrooms, squareFeet]
       .filter((value) => value !== null && value !== undefined).length;
     const detailPage = isActualListingPage(nodes, node, address);
-    const contact = extractAgentContact(node, roots, text);
+    // Unapproved third-party contact and photo scraping is disabled.
+    const contact = null;
 
     return {
       url: location.href,
@@ -1386,16 +1387,16 @@
       bedrooms,
       bathrooms,
       squareFeet,
-      imageURL: imageValue(node, roots),
+      imageURL: null,
       summary: cleanText(metaContent('meta[property="og:description"]') || metaContent('meta[name="description"]')),
       detailPage,
       listingScope: isBuildingPage ? "building" : "unit",
       extractionConfidence: factCount >= 4 ? "high" : factCount >= 2 ? "medium" : "low",
       contact,
-      agentName: contact?.agentName || null,
-      agentPhone: contact?.agentPhone || null,
-      agentEmail: contact?.agentEmail || null,
-      brokerage: contact?.brokerage || null,
+      agentName: null,
+      agentPhone: null,
+      agentEmail: null,
+      brokerage: null,
       ...scanEvidence,
       pageEvidence: pageEvidence(
         nodes,

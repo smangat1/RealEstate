@@ -1,6 +1,4 @@
 import SwiftUI
-import StripeCore
-import StripePaymentSheet
 import UIKit
 
 private enum AdvisorDispatchChannel {
@@ -995,6 +993,7 @@ private struct AdvisorFinancialPromptView: View {
   }
 }
 
+#if DEBUG
 struct AdvisorWalletPanel: View {
   @Environment(AppModel.self) private var appModel
 
@@ -1168,12 +1167,7 @@ struct AdvisorWalletPanel: View {
   }
 
   private func fundAdvisor() async {
-    let publishableKey = HomeboardConfig.stripePublishableKey
-    if appModel.advisorWalletStatus?.isTestMode != true && publishableKey.isEmpty {
-      paymentMessage = "Stripe is not configured for this build."
-      return
-    }
-
+    guard appModel.advisorWalletStatus?.isTestMode == true else { return }
     isPreparingPayment = true
     paymentMessage = nil
     defer { isPreparingPayment = false }
@@ -1190,34 +1184,6 @@ struct AdvisorWalletPanel: View {
       return
     }
 
-    guard let clientSecret = funding.clientSecret, !clientSecret.isEmpty else {
-      paymentMessage = "The payment session was incomplete."
-      return
-    }
-
-    StripeAPI.defaultPublishableKey = publishableKey
-    var configuration = PaymentSheet.Configuration()
-    configuration.merchantDisplayName = "Homeboard"
-    let paymentSheet = PaymentSheet(paymentIntentClientSecret: clientSecret, configuration: configuration)
-
-    guard let presenter = Self.topViewController() else {
-      paymentMessage = "Unable to present payment sheet."
-      return
-    }
-
-    paymentSheet.present(from: presenter) { result in
-      Task { @MainActor in
-        switch result {
-        case .completed:
-          paymentMessage = "Advisor funding received."
-          await refreshUntilUnlockedAfterPayment()
-        case .canceled:
-          paymentMessage = "Payment canceled."
-        case .failed(let error):
-          paymentMessage = error.localizedDescription
-        }
-      }
-    }
   }
 
   private func presentAdvisorSetupIfNeeded() {
@@ -1228,47 +1194,11 @@ struct AdvisorWalletPanel: View {
     showsAdvisorSetup = true
   }
 
-  private func refreshUntilUnlockedAfterPayment() async {
-    for attempt in 0..<3 {
-      await appModel.refreshAdvisorWalletStatus()
-      if appModel.advisorWalletStatus?.isUnlocked == true {
-        presentAdvisorSetupIfNeeded()
-        return
-      }
-      if attempt < 2 {
-        try? await Task.sleep(nanoseconds: 1_000_000_000)
-      }
-    }
-  }
-
   private static func money(_ cents: Int) -> String {
     let dollars = Double(cents) / 100
     return dollars.formatted(.currency(code: "USD"))
   }
 
-  private static func topViewController(base: UIViewController? = nil) -> UIViewController? {
-    let baseController: UIViewController? = {
-      if let base { return base }
-      for scene in UIApplication.shared.connectedScenes {
-        guard let windowScene = scene as? UIWindowScene else { continue }
-        for window in windowScene.windows where window.isKeyWindow {
-          return window.rootViewController
-        }
-      }
-      return nil
-    }()
-
-    if let nav = baseController as? UINavigationController {
-      return topViewController(base: nav.visibleViewController ?? nav.topViewController)
-    }
-    if let tab = baseController as? UITabBarController {
-      return topViewController(base: tab.selectedViewController)
-    }
-    if let presented = baseController?.presentedViewController, !presented.isBeingDismissed {
-      return topViewController(base: presented)
-    }
-    return baseController
-  }
 }
 
 enum AdvisorSetupPresentationPolicy {
@@ -1621,17 +1551,6 @@ private struct AdvisorOnboardingView: View {
       ]
     ),
     AdvisorOnboardingStep(
-      eyebrow: "Board-funded access",
-      title: "Unlock it together",
-      icon: "creditcard.fill",
-      summary: "Advisor access belongs to the board, so roommates can contribute toward the same unlock.",
-      details: [
-        ("$4 rolling threshold", "Roommates can contribute separately. When the shared total reaches exactly $4, Advisor unlocks for the board."),
-        ("Seven days of access", "Once the threshold is reached, the subscription is active for seven days. The wallet shows progress and the current state."),
-        ("Confirmed payments only", "Funding uses Stripe’s PaymentSheet. The wallet refreshes after PaymentSheet confirms completion, never after cancel or failure."),
-      ]
-    ),
-    AdvisorOnboardingStep(
       eyebrow: "Draft to action",
       title: "Ask, tune, then send",
       icon: "paperplane.fill",
@@ -1757,6 +1676,7 @@ private struct AdvisorOnboardingView: View {
   }
 }
 
+#endif
 private struct AdvisorCTAButtonStyle: ButtonStyle {
   var isPrimary: Bool = true
 

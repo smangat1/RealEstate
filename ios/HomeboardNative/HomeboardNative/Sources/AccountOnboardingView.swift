@@ -723,6 +723,7 @@ enum OnboardingPurpose {
 struct OnboardingView: View {
   @Environment(AppModel.self) private var appModel
   @StateObject private var addressSearch = OnboardingAddressSearch()
+  @State private var confirmAccountRemoval = false
   @State private var question: OnboardingQuestion = .name
   @State private var showsOther = false
   @State private var customPrimary = ""
@@ -771,12 +772,27 @@ struct OnboardingView: View {
           VStack(alignment: .leading, spacing: 18) {
             questionCard
 
+            if !isEditingSearchBrief {
+              HStack {
+                Link("Privacy", destination: HomeboardConfig.publicWebBaseURL.appending(path: "privacy"))
+                Spacer()
+                Menu("Account") {
+                  Button("Sign out") { appModel.signOut() }
+                  Button("Delete account and data", role: .destructive) { confirmAccountRemoval = true }
+                }
+                .confirmationDialog("Permanently delete your account, owned boards and shared data? This cannot be undone.", isPresented: $confirmAccountRemoval, titleVisibility: .visible) {
+                  Button("Delete account permanently", role: .destructive) { appModel.deleteAccount() }
+                  Button("Cancel", role: .cancel) {}
+                }
+              }.font(.footnote.bold()).frame(minHeight: 44)
+            }
+
             if question != .review {
               HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle")
                 Text(isEditingSearchBrief
                      ? "Your current choice is already selected. Save everything at the end."
-                     : "Each answer updates the shared search profile.")
+                     : "Board members can see your preferences and budget, including your stretch amount.")
               }
               .font(.caption.weight(.medium))
               .foregroundStyle(HomeboardPalette.tertiaryText)
@@ -1113,7 +1129,7 @@ struct OnboardingView: View {
       }
 
       Label(
-        "For privacy, you can enter only your office neighborhood. An exact address is never required.",
+        "Your board members can see this destination. Apple Maps receives searches and route endpoints. Use a neighborhood, or skip commute matching.",
         systemImage: "hand.raised.fill"
       )
       .font(.caption.weight(.semibold))

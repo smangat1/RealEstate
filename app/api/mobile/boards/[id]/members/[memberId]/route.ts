@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getBoardPageData, removeBoardMember, removeRoommateProfile, updateRoommateProfile } from "@/lib/board-data";
+import { isCommunityRuleError, sharedContentWarning } from "@/lib/content-filter";
 import { requireMobileAppUser } from "@/lib/mobile-auth";
 import { buildMobileBoardPayload } from "@/lib/mobile-payloads";
 
@@ -103,9 +104,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return boardResponse(id, user.id);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to update member.";
+    const status = message === "MOBILE_AUTH_REQUIRED" ? 401 : isCommunityRuleError(error) ? 400 : 500;
     return NextResponse.json(
-      { error: message === "MOBILE_AUTH_REQUIRED" ? "Unauthorized" : "Unable to update member." },
-      { status: message === "MOBILE_AUTH_REQUIRED" ? 401 : 500 },
+      { error: status === 401 ? "Unauthorized" : status === 400 ? sharedContentWarning : "Unable to update member." },
+      { status },
     );
   }
 }

@@ -50,11 +50,12 @@ import { analyzeListingForGroup } from "@/lib/listing-analysis";
 import { detectListingProvider, previewListingImport } from "@/lib/listing-sources";
 import { submitBoardListingSource } from "@/lib/catalog-listing-sources";
 import { loadChatReplyLinks } from "@/lib/chat-replies";
-import { checkObjectionableText } from "@/lib/content-filter";
-import { filterVisibleChatMessages } from "@/lib/content-moderation";
+import { assertCommunityText, checkObjectionableText } from "@/lib/content-filter";
+import { contentVisibility, filterVisibleChatMessages } from "@/lib/content-moderation";
 import { loadAdvisorMemberAvailability, selectRequiredAdvisorMembers } from "@/lib/advisor-availability";
+import { DEMO_BOARD_TITLE, DEMO_OWNER_EMAIL } from "@/lib/demo-roommate-seed";
 
-import { refreshListingImageUrl } from "@/lib/listing-image-urls";
+import { isApprovedListingImageUrl, listingImageStoragePath, refreshListingImageUrl } from "@/lib/listing-image-urls";
 import {
   listingSourceTrustWarning,
   sourceIsGloballyDiscoverable,
@@ -639,6 +640,7 @@ export async function updateBoardMetadataForUser(
   }
 
   const nextTitle = input.title?.trim() || board.title;
+  assertCommunityText(nextTitle);
   if (nextTitle !== board.title) {
     await prisma.searchBoard.update({
       where: { id: boardId },
@@ -692,6 +694,16 @@ export async function updateBoardProfileForUser(
     throw new Error("Shared brief not found.");
   }
   const previousProfile = data.profile;
+
+  assertCommunityText(
+    input.name,
+    input.city,
+    input.commuteTarget,
+    ...(input.neighborhoods ?? []),
+    ...(input.mustHaves ?? []),
+    ...(input.niceToHaves ?? []),
+    ...(input.dealbreakers ?? []),
+  );
 
   const nextProfile = finalizeProfileState({
     ...data.profile,
@@ -1465,14 +1477,49 @@ export async function getBoardPageData(
       select: { blockedUserId: true },
     }),
     prisma.contentReport.findMany({
-      where: { reporterUserId: viewerUserId, boardId: board.id, messageId: { not: null } },
-      select: { messageId: true },
+      where: { reporterUserId: viewerUserId, boardId: board.id },
+      select: { messageId: true, contentKey: true },
     }),
   ]);
+  const hidden = contentVisibility(blocks, reports);
+  const blockedUserIds = new Set(blocks.map((block) => block.blockedUserId));
+  const reportedMemberIds = new Set(
+    reports.flatMap((report) => (
+      report.contentKey?.startsWith("member:")
+        ? [report.contentKey.slice("member:".length)]
+        : []
+    )),
+  );
+  const hiddenUserIds = new Set([...blockedUserIds, ...reportedMemberIds]);
+  const hiddenAuthorNames = new Set<string>();
+  for (const member of members) {
+    if (hiddenUserIds.has(member.userId)) {
+      hiddenAuthorNames.add(member.user.displayName);
+    }
+  }
+  for (const roommate of roommates) {
+    if (roommate.linkedUserId && hiddenUserIds.has(roommate.linkedUserId)) {
+      hiddenAuthorNames.add(roommate.name);
+      roommate.name = "Hidden member";
+      roommate.commuteDestination = null;
+      roommate.preferredNeighborhoods = [];
+      roommate.mustHaves = [];
+      roommate.dealbreakers = [];
+      roommate.accessibilityNeeds = [];
+      roommate.notes = null;
+    }
+  }
+  for (const member of members) {
+    if (hiddenUserIds.has(member.userId)) {
+      member.user.displayName = "Hidden member";
+      member.user.workAddress = null;
+      member.user.secondaryWorkAddress = null;
+    }
+  }
   const orderedMessages = [...board.chatMessages].reverse();
   const visibleMessages = filterVisibleChatMessages(
     orderedMessages,
-    new Set(blocks.map((block) => block.blockedUserId)),
+    hiddenUserIds,
     new Set(reports.flatMap((report) => report.messageId ? [report.messageId] : [])),
   );
   const visibleMessageIds = new Set(visibleMessages.map((message) => message.id));
@@ -1499,12 +1546,46 @@ export async function getBoardPageData(
     };
   });
 
+  const hiddenListingLabels = new Set<string>();
+  const hiddenListingIds = new Set<string>();
+  // Keep ledger and voting records while hiding the contributor's free text and photos.
+  for (const entry of board.boardListings) {
+    const listingHidden = hidden("listing", entry.id, entry.contentAuthorId);
+    const photoHidden = listingHidden || hidden("photo", entry.id, entry.contentAuthorId);
+    if (!listingHidden) {
+      if (photoHidden) {
+        entry.listing.images = null;
+      } else if (entry.listing.images && hiddenUserIds.size > 0) {
+        const filteredImages = parseJsonArray(entry.listing.images).filter((url) => {
+          const storagePath = listingImageStoragePath(url);
+          if (!storagePath) return true;
+          const uploaderId = storagePath.split("/")[0];
+          return !hiddenUserIds.has(uploaderId);
+        });
+        entry.listing.images = json(filteredImages);
+      }
+      continue;
+    }
+    hiddenListingIds.add(entry.id);
+    hiddenListingLabels.add(formatListingLabel(entry.listing));
+    if (entry.listing.address?.trim()) hiddenListingLabels.add(entry.listing.address.trim());
+    entry.userNotes = null;
+    entry.aiSummary = null;
+    entry.aiTradeoffAnalysis = null;
+    Object.assign(entry.listing, {
+      address: "Hidden listing", unit: null, description: null, images: null,
+      sourceUrl: null, neighborhood: null, amenities: null, fees: null,
+      providerData: null, rawData: null,
+    });
+    entry.sources = [];
+  }
   const mapBoardListing = (entry: (typeof board.boardListings)[number]): BoardListingRecord => ({
     id: entry.id,
     boardId: entry.boardId,
     listingId: entry.listingId,
     userStatus: entry.userStatus as BoardListingRecord["userStatus"],
     workflowStatus: entry.workflowStatus,
+    contentAuthorId: entry.contentAuthorId,
     userNotes: entry.userNotes,
     aiSummary: entry.aiSummary,
     aiTradeoffAnalysis: entry.aiTradeoffAnalysis,
@@ -1524,58 +1605,67 @@ export async function getBoardPageData(
   const activeBoardListingRows = board.boardListings.filter((entry) => entry.deletedAt === null);
 
   const voteRows: BoardListingVoteRecord[] = activeBoardListingRows.flatMap((entry) =>
-    entry.votes.map((vote) => ({
-      id: vote.id,
-      boardListingId: vote.boardListingId,
-      roommateId: vote.roommateId,
-      vote: vote.vote as BoardListingVoteRecord["vote"],
-      note: vote.note,
-      createdAt: vote.createdAt.toISOString(),
-      roommate: {
-        id: vote.roommate.id,
-        name: vote.roommate.name,
-        roleLabel: vote.roommate.roleLabel,
-      },
-    })),
+    entry.votes
+      .filter((vote) => !vote.roommate.linkedUserId || !hiddenUserIds.has(vote.roommate.linkedUserId))
+      .map((vote) => ({
+        id: vote.id,
+        boardListingId: vote.boardListingId,
+        roommateId: vote.roommateId,
+        vote: vote.vote as BoardListingVoteRecord["vote"],
+        note: hiddenListingIds.has(entry.id) ? null : vote.note,
+        createdAt: vote.createdAt.toISOString(),
+        roommate: {
+          id: vote.roommate.id,
+          name: vote.roommate.name,
+          roleLabel: vote.roommate.roleLabel,
+        },
+      })),
   );
 
   const commentRows: BoardListingCommentRecord[] = activeBoardListingRows.flatMap((entry) =>
-    entry.comments.map((comment) => ({
-      id: comment.id,
-      boardListingId: comment.boardListingId,
-      roommateId: comment.roommateId,
-      content: comment.content,
-      createdAt: comment.createdAt.toISOString(),
-      roommate: {
-        id: comment.roommate.id,
-        name: comment.roommate.name,
-        roleLabel: comment.roommate.roleLabel,
-      },
-    })),
+    entry.comments
+      .filter((comment) => !hidden("comment", comment.id, comment.roommate.linkedUserId) && (!comment.roommate.linkedUserId || !hiddenUserIds.has(comment.roommate.linkedUserId)))
+      .map((comment) => ({
+        authorUserId: comment.roommate.linkedUserId,
+        id: comment.id,
+        boardListingId: comment.boardListingId,
+        roommateId: comment.roommateId,
+        content: comment.content,
+        createdAt: comment.createdAt.toISOString(),
+        roommate: {
+          id: comment.roommate.id,
+          name: comment.roommate.name,
+          roleLabel: comment.roommate.roleLabel,
+        },
+      })),
   );
 
   const ratingRows: BoardListingRatingRecord[] = activeBoardListingRows.flatMap((entry) =>
-    entry.ratings.map((rating) => ({
-      id: rating.id,
-      boardListingId: rating.boardListingId,
-      roommateId: rating.roommateId,
-      ratings: Object.fromEntries(
-        Object.entries(rating.ratings as Record<string, unknown>)
-          .filter((entry): entry is [string, number] => typeof entry[1] === "number"),
-      ),
-      createdAt: rating.createdAt.toISOString(),
-      updatedAt: rating.updatedAt.toISOString(),
-      roommate: {
-        id: rating.roommate.id,
-        name: rating.roommate.name,
-        roleLabel: rating.roommate.roleLabel,
-        linkedUserId: rating.roommate.linkedUserId,
-      },
-    })),
+    entry.ratings
+      .filter((rating) => !rating.roommate.linkedUserId || !hiddenUserIds.has(rating.roommate.linkedUserId))
+      .map((rating) => ({
+        id: rating.id,
+        boardListingId: rating.boardListingId,
+        roommateId: rating.roommateId,
+        ratings: Object.fromEntries(
+          Object.entries(rating.ratings as Record<string, unknown>)
+            .filter((entry): entry is [string, number] => typeof entry[1] === "number"),
+        ),
+        createdAt: rating.createdAt.toISOString(),
+        updatedAt: rating.updatedAt.toISOString(),
+        roommate: {
+          id: rating.roommate.id,
+          name: rating.roommate.name,
+          roleLabel: rating.roommate.roleLabel,
+          linkedUserId: rating.roommate.linkedUserId,
+        },
+      })),
   );
 
   const sourceRows: BoardListingSourceRecord[] = activeBoardListingRows.flatMap((entry) =>
-    entry.sources.map((source) => ({
+    entry.sources
+      .filter((source) => !source.createdByRoommate?.linkedUserId || !hiddenUserIds.has(source.createdByRoommate.linkedUserId))
+      .map((source) => ({
       id: source.id,
       boardListingId: source.boardListingId,
       catalogSourceId: source.catalogSourceId,
@@ -1604,7 +1694,9 @@ export async function getBoardPageData(
   );
 
   const verificationRows: BoardListingVerificationRecord[] = activeBoardListingRows.flatMap((entry) =>
-    entry.verifications.map((verification) => ({
+    entry.verifications
+      .filter((verification) => !verification.roommate?.linkedUserId || !hiddenUserIds.has(verification.roommate.linkedUserId))
+      .map((verification) => ({
       id: verification.id,
       boardListingId: verification.boardListingId,
       roommateId: verification.roommateId,
@@ -1618,7 +1710,9 @@ export async function getBoardPageData(
   );
 
   const reviewRows: BoardListingReviewRecord[] = activeBoardListingRows.flatMap((entry) =>
-    entry.reviews.map((review) => ({
+    entry.reviews
+      .filter((review) => !review.roommate.linkedUserId || !hiddenUserIds.has(review.roommate.linkedUserId))
+      .map((review) => ({
       id: review.id,
       boardListingId: review.boardListingId,
       roommateId: review.roommateId,
@@ -1645,7 +1739,9 @@ export async function getBoardPageData(
       createdByRoommateId: decision.createdByRoommateId,
       createdAt: decision.createdAt.toISOString(),
       closedAt: decision.closedAt?.toISOString() ?? null,
-      votes: decision.votes.map((vote) => ({
+      votes: decision.votes
+        .filter((vote) => !vote.roommate.linkedUserId || !hiddenUserIds.has(vote.roommate.linkedUserId))
+        .map((vote) => ({
         id: vote.id,
         roommateId: vote.roommateId,
         choice: vote.choice,
@@ -1660,7 +1756,21 @@ export async function getBoardPageData(
     })),
   );
 
-  const activity: BoardActivityRecord[] = board.boardEvents.map((event) => ({
+  const activity: BoardActivityRecord[] = board.boardEvents
+    .filter((event) => {
+      if (["chat_message", "listing_comment_added", "group_expense_added", "board_update"].includes(event.eventType)) {
+        return false;
+      }
+      if (hiddenAuthorNames.has(event.actorName)) return false;
+      for (const name of hiddenAuthorNames) {
+        if (name && event.content.includes(name)) return false;
+      }
+      for (const label of hiddenListingLabels) {
+        if (label && event.content.includes(label)) return false;
+      }
+      return true;
+    })
+    .map((event) => ({
     id: event.id,
     boardId: event.boardId,
     actorType: event.actorType as BoardActivityRecord["actorType"],
@@ -1800,8 +1910,20 @@ export async function createBoardAndReturnId(input: {
   initialAssistantMessage?: string;
 }) {
   const title = input.title?.trim() || "New workspace";
+  assertCommunityText(title);
   const blankProfile = createBlankProfile("temp");
   const seededProfile = finalizeProfileState({ ...blankProfile, ...(input.profileSeed ?? {}) });
+  assertCommunityText(
+    seededProfile.name,
+    seededProfile.city,
+    seededProfile.commuteTarget,
+    seededProfile.notes,
+    ...seededProfile.locations,
+    ...seededProfile.neighborhoods,
+    ...seededProfile.mustHaves,
+    ...seededProfile.niceToHaves,
+    ...seededProfile.dealbreakers,
+  );
 
   await prisma.user.update({
     where: { id: input.userId },
@@ -1971,6 +2093,17 @@ export async function saveBoardProfile(boardId: string, actingUserId: string, ne
       : (nextProfile.locations.length > 0 ? nextProfile.locations : boardData.profile.locations),
     updatedAt: new Date().toISOString(),
   });
+  assertCommunityText(
+    finalizedProfile.name,
+    finalizedProfile.city,
+    finalizedProfile.commuteTarget,
+    finalizedProfile.notes,
+    ...finalizedProfile.locations,
+    ...finalizedProfile.neighborhoods,
+    ...finalizedProfile.mustHaves,
+    ...finalizedProfile.niceToHaves,
+    ...finalizedProfile.dealbreakers,
+  );
 
   await updateProfile(finalizedProfile);
 
@@ -2029,7 +2162,7 @@ export async function sendChat(
       content: message,
     },
   });
-  await addBoardEvent(boardId, "roommate", author.authorName, "chat_message", `${author.authorName} said: ${message}`);
+  await addBoardEvent(boardId, "roommate", author.authorName, "chat_message", "A new group message was posted.");
   await touchBoard(boardId);
   return created;
 }
@@ -2127,6 +2260,7 @@ export async function addListingToBoard(
     ? new Date(rawAvailableDate)
     : null;
 
+  assertCommunityText(input.listingTitle, input.address, input.city, input.neighborhood, input.unit, input.description, input.userNotes, input.pastedText, ...(input.amenities ?? []));
   const existingBoardListings = await prisma.boardListing.findMany({
     where: {
       boardId,
@@ -2156,22 +2290,13 @@ export async function addListingToBoard(
   });
 
   if (duplicateBoardListing) {
-    const capturedImageUrl = input.imageUrl?.trim();
+    const rawCapturedImageUrl = input.imageUrl?.trim();
+    const capturedImageUrl = rawCapturedImageUrl && isApprovedListingImageUrl(rawCapturedImageUrl)
+      ? rawCapturedImageUrl
+      : undefined;
     const capturedTitle = input.listingTitle?.trim();
     const existingProviderData = duplicateBoardListing.listing.providerData;
-    const hasContact = Boolean(input.agentName || input.agentPhone || input.agentEmail || input.brokerage);
-    const existingContact = existingProviderData && typeof existingProviderData === "object" && !Array.isArray(existingProviderData)
-      ? (existingProviderData as Record<string, unknown>).homeboardContactInfo as Record<string, unknown> | undefined
-      : undefined;
-    const mergedContact = hasContact
-      ? {
-          agentName: input.agentName?.trim() || (typeof existingContact?.agentName === "string" ? existingContact.agentName : null),
-          agentPhone: input.agentPhone?.trim() || (typeof existingContact?.agentPhone === "string" ? existingContact.agentPhone : null),
-          agentEmail: input.agentEmail?.trim() || (typeof existingContact?.agentEmail === "string" ? existingContact.agentEmail : null),
-          brokerage: input.brokerage?.trim() || (typeof existingContact?.brokerage === "string" ? existingContact.brokerage : null),
-        }
-      : existingContact;
-    const listingRefresh = input.modelInsights?.length || capturedTitle || capturedImageUrl || hasContact
+    const listingRefresh = input.modelInsights?.length || capturedTitle || capturedImageUrl
       ? prisma.listing.update({
           where: { id: duplicateBoardListing.listing.id },
           data: {
@@ -2185,9 +2310,6 @@ export async function addListingToBoard(
                 : {}),
               ...(capturedTitle
                 ? { homeboardListingTitle: capturedTitle }
-                : {}),
-              ...(mergedContact
-                ? { homeboardContactInfo: mergedContact }
                 : {}),
             } as Prisma.InputJsonValue,
           },
@@ -2214,6 +2336,7 @@ export async function addListingToBoard(
     return;
   }
 
+  const approvedNewImageUrl = isApprovedListingImageUrl(input.imageUrl) ? input.imageUrl?.trim() : null;
   const listing = await prisma.listing.create({
     data: {
       source: input.method,
@@ -2237,19 +2360,9 @@ export async function addListingToBoard(
         ...(input.listingTitle?.trim()
           ? { homeboardListingTitle: input.listingTitle.trim() }
           : {}),
-        ...(input.agentName || input.agentPhone || input.agentEmail || input.brokerage
-          ? {
-              homeboardContactInfo: {
-                agentName: input.agentName?.trim() || null,
-                agentPhone: input.agentPhone?.trim() || null,
-                agentEmail: input.agentEmail?.trim() || null,
-                brokerage: input.brokerage?.trim() || null,
-              },
-            }
-          : {}),
       } as Prisma.InputJsonValue,
       fees: json({ brokerFee: null, applicationFee: null, deposit: null, utilitiesIncluded: null }),
-      images: json(input.imageUrl?.trim() ? [input.imageUrl.trim()] : []),
+      images: json(approvedNewImageUrl ? [approvedNewImageUrl] : []),
       propertyType: null,
       state: null,
       zip: null,
@@ -2276,6 +2389,7 @@ export async function addListingToBoard(
       listingId: listing.id,
       userStatus: "new",
       workflowStatus: input.sourceUrl ? "source_confirmed" : "suggested",
+      contentAuthorId: input.actorUserId,
       userNotes: input.userNotes?.trim() || null,
       ...analysis,
     },
@@ -2347,8 +2461,16 @@ export async function createBoardInvitation(
 
   const board = await prisma.searchBoard.findFirst({
     where: { id: boardId, userId: invitedByUserId },
+    include: { user: { select: { email: true, isDemoAccount: true } } },
   });
   if (!board) throw new Error("Only the workspace owner can create invite links.");
+  if (
+    board.title === DEMO_BOARD_TITLE
+    || board.user.isDemoAccount
+    || board.user.email?.toLowerCase() === DEMO_OWNER_EMAIL
+  ) {
+    throw new Error("Invitations cannot be modified for the shared review board.");
+  }
 
   const invitation = await prisma.$transaction(async (transaction) => {
     // Updating the parent row takes a board-level write lock. Concurrent link
@@ -2588,6 +2710,12 @@ export async function acceptBoardInvitation(inviteCode: string, userId: string) 
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) throw new Error("Account not found.");
+  if (
+    !isDemoBoardInvite
+    && (user.isDemoAccount || user.email?.toLowerCase() === DEMO_OWNER_EMAIL)
+  ) {
+    throw new Error("The shared review account can only access Demo Board.");
+  }
 
   const acceptedAt = new Date();
   await prisma.$transaction(async (transaction) => {
@@ -2685,6 +2813,7 @@ export async function addRoommateToBoard(
     accessibilityNeeds?: string;
   },
 ) {
+  assertCommunityText(input.name, input.commuteDestination, input.accessibilityNeeds);
   const roommate = await prisma.roommateProfile.create({
     data: {
       boardId,
@@ -2747,6 +2876,15 @@ export async function updateRoommateProfile(
 ) {
   const current = await prisma.roommateProfile.findUnique({ where: { id: roommateId } });
   if (!current) throw new Error("Member profile not found.");
+  assertCommunityText(
+    input.name,
+    input.commuteDestination,
+    input.preferredNeighborhoods,
+    input.mustHaves,
+    input.dealbreakers,
+    input.accessibilityNeeds,
+    input.notes,
+  );
   const wasComplete =
     current.idealBudget !== null &&
     current.budgetMax !== null &&
@@ -2883,6 +3021,7 @@ export async function updateRoommateProfile(
 export async function renameBoard(boardId: string, actorUserId: string, title: string) {
   const cleanedTitle = title.trim();
   if (!cleanedTitle) throw new Error("Board title is required.");
+  assertCommunityText(cleanedTitle);
   const board = await ensureBoard(boardId, actorUserId);
   if (!board) throw new Error("Workspace not found.");
   await prisma.searchBoard.update({ where: { id: boardId }, data: { title: cleanedTitle } });
@@ -3054,6 +3193,7 @@ export async function attachBoardListingSource(
   roommateId: string,
   input: { url: string; label?: string; kind?: "confirmed_exact" | "member_reference" },
 ) {
+  assertCommunityText(input.label);
   const [boardListing, roommate] = await Promise.all([
     prisma.boardListing.findUnique({ where: { id: boardListingId }, include: { listing: true } }),
     prisma.roommateProfile.findUnique({ where: { id: roommateId } }),
@@ -3100,6 +3240,7 @@ export async function verifyBoardListing(
   status: BoardListingVerificationRecord["status"],
   note?: string,
 ) {
+  assertCommunityText(note);
   const [boardListing, roommate] = await Promise.all([
     prisma.boardListing.findUnique({ where: { id: boardListingId }, include: { listing: true } }),
     prisma.roommateProfile.findUnique({ where: { id: roommateId } }),
@@ -3137,6 +3278,7 @@ export async function saveBoardListingReview(
     sourceViewed?: boolean;
   },
 ) {
+  assertCommunityText(input.mainConcern);
   const [boardListing, roommate] = await Promise.all([
     prisma.boardListing.findUnique({ where: { id: boardListingId }, include: { listing: true } }),
     prisma.roommateProfile.findUnique({ where: { id: roommateId } }),
@@ -3235,6 +3377,7 @@ export async function voteOnBoardListingDecision(
 
 export async function updateBoardListingDetails(
   boardListingId: string,
+  editorId: string,
   input: {
     address?: string;
     city?: string;
@@ -3258,6 +3401,7 @@ export async function updateBoardListingDetails(
   });
   if (!existing) throw new Error("Listing not found.");
 
+  assertCommunityText(input.address, input.city, input.neighborhood, input.description, input.userNotes);
   const nextPrice = input.price === undefined ? existing.listing.price : input.price;
   await prisma.$transaction(async (tx) => {
     let editedListingId = existing.listingId;
@@ -3301,6 +3445,7 @@ export async function updateBoardListingDetails(
         data: { listingId: editedListingId },
       });
     }
+    const approvedUpdateImageUrl = isApprovedListingImageUrl(input.imageUrl) ? input.imageUrl?.trim() : null;
     await tx.listing.update({
       where: { id: editedListingId },
       data: {
@@ -3312,14 +3457,15 @@ export async function updateBoardListingDetails(
         bathrooms: input.bathrooms === undefined ? existing.listing.bathrooms : input.bathrooms,
         description: input.description?.trim() || existing.listing.description,
         sourceUrl: input.sourceUrl?.trim() || existing.listing.sourceUrl,
-        images: input.imageUrl?.trim() ? json([input.imageUrl.trim()]) : existing.listing.images,
+        images: approvedUpdateImageUrl ? json([approvedUpdateImageUrl]) : existing.listing.images,
       },
     });
     await tx.boardListing.update({
       where: { id: boardListingId },
-      data: input.userNotes === undefined
-        ? {}
-        : { userNotes: input.userNotes.trim() || null },
+      data: {
+        ...(input.description !== undefined || input.userNotes !== undefined || input.imageUrl !== undefined || input.address !== undefined ? { contentAuthorId: editorId } : {}),
+        ...(input.userNotes !== undefined && {userNotes: input.userNotes.trim() || null}),
+      },
     });
     if (nextPrice !== null && nextPrice !== existing.listing.price) {
       await tx.priceHistory.create({
@@ -3351,6 +3497,7 @@ export async function addManualBoardUpdate(
 ) {
   const message = content.trim();
   if (!message) throw new Error("Update cannot be empty.");
+  assertCommunityText(message);
 
   const [created] = await prisma.$transaction([
     prisma.chatMessage.create({
@@ -3369,7 +3516,7 @@ export async function addManualBoardUpdate(
         actorType: "roommate",
         actorName: actor.authorName,
         eventType: "board_update",
-        content: `${actor.authorName}: ${message}`,
+        content: "A board update was posted.",
       },
     }),
     prisma.searchBoard.update({
@@ -3383,6 +3530,7 @@ export async function addManualBoardUpdate(
 export async function addBoardDecision(boardId: string, actorName: string, question: string) {
   const text = question.trim();
   if (!text) throw new Error("Decision cannot be empty.");
+  assertCommunityText(text);
   await addBoardEvent(boardId, "roommate", actorName, "decision_opened", text);
   await touchBoard(boardId);
 }
@@ -3391,6 +3539,7 @@ export async function resolveBoardDecision(boardId: string, actorName: string, q
   const text = question.trim();
   if (!text) throw new Error("Decision cannot be empty.");
   const result = resolution?.trim();
+  assertCommunityText(text, result);
   await addBoardEvent(
     boardId,
     "roommate",
@@ -3485,6 +3634,7 @@ export async function saveBoardListingVote(
   vote: BoardListingVoteRecord["vote"],
   note?: string,
 ) {
+  assertCommunityText(note);
   const [boardListing, roommate] = await Promise.all([
     prisma.boardListing.findUnique({
       where: { id: boardListingId },
@@ -3518,6 +3668,7 @@ export async function saveBoardListingVote(
 
 export async function addBoardListingComment(boardListingId: string, roommateId: string, content: string) {
   const trimmedContent = content.trim();
+  assertCommunityText(trimmedContent);
   if (!trimmedContent || trimmedContent.length > 2_000) {
     throw new Error("Comment must be between 1 and 2,000 characters.");
   }
@@ -3539,7 +3690,7 @@ export async function addBoardListingComment(boardListingId: string, roommateId:
     "roommate",
     roommate.name,
     "listing_comment_added",
-    `${roommate.name} left a note on ${formatListingLabel(boardListing.listing)}: ${trimmedContent}`,
+    "A listing comment was posted.",
   );
   await trackEvent("listing_comment_added", {
     boardId: boardListing.boardId,

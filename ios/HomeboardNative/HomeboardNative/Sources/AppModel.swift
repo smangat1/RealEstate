@@ -385,6 +385,7 @@ final class AppModel {
   var inviteFeedback: String?
   var incomingLinkError: String?
   var boardFeedback: String?
+  private var blockListRequest = UUID()
   var blockedUsers: [BlockedUser] = []
   var blockedUsersError: String?
   var isBlockedUsersLoading = false
@@ -1246,7 +1247,7 @@ final class AppModel {
     }
     let isAdvisor = ChatReplySendPolicy.isAdvisorRequest(content: message, replyTarget: replyTarget)
     guard !isAdvisor || isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta. Your message is still in the composer."
+      boardError = "Advisor is unavailable in this version. Your message is still in the composer."
       return
     }
     guard !isAdvisor || isAdvisorAccessActive else {
@@ -1335,7 +1336,7 @@ final class AppModel {
 
   func beginChatReply(to message: BoardMessage) {
     guard isAdvisorFeatureEnabled || !ChatReplySendPolicy.isAdvisorMessage(message) else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return
     }
     replyToBoardMessageId = message.id
@@ -1362,6 +1363,8 @@ final class AppModel {
       boardError = "This message cannot be reported."
       return false
     }
+    let epoch = sessionEpoch
+    let origin = board.id
     do {
       try await api.reportMessage(
         accessToken: session.accessToken,
@@ -1372,6 +1375,7 @@ final class AppModel {
           ? nil
           : details.trimmingCharacters(in: .whitespacesAndNewlines)
       )
+      guard epoch == sessionEpoch, origin == board.id else { return false }
       board.chatMessages = ChatModerationPolicy.hidingMessage(
         id: message.id,
         from: board.chatMessages
@@ -1383,21 +1387,45 @@ final class AppModel {
       persist()
       return true
     } catch {
+      guard epoch == sessionEpoch, origin == board.id else { return false }
       boardError = readable(error)
+      return false
+    }
+  }
+
+  func reportSharedContent(kind: String, id: String, reason: ContentReportReason, details: String) async -> Bool {
+    guard let session = authSession, let boardId = board.id else { return false }
+    let epoch = sessionEpoch
+    do {
+      try await api.reportSharedContent(accessToken: session.accessToken, boardId: boardId,
+        kind: kind, itemId: id, reason: reason, details: details)
+      guard epoch == sessionEpoch, board.id == boardId else { return false }
+      await refreshCurrentBoardSilently()
+      guard epoch == sessionEpoch, board.id == boardId else { return false }
+      if kind == "expense" { _ = await loadBoardExpenses() }
+      return epoch == sessionEpoch
+    } catch {
+      if epoch == sessionEpoch { boardError = readable(error) }
       return false
     }
   }
 
   @discardableResult
   func blockUser(from message: BoardMessage) async -> Bool {
-    guard canModerateMessage(message),
-          let blockedUserId = message.authorUserId,
-          let session = authSession else {
+    guard canModerateMessage(message), let author = message.authorUserId else { return false }
+    return await blockMember(id: author, name: message.authorName ?? "Member")
+  }
+
+  func blockMember(id blockedUserId: String, name: String) async -> Bool {
+    guard let session = authSession, !blockedUserId.isEmpty, blockedUserId != account?.id else {
       boardError = "This user cannot be blocked."
       return false
     }
+    let epoch = sessionEpoch
+    let origin = board.id
     do {
       try await api.blockUser(accessToken: session.accessToken, blockedUserId: blockedUserId)
+      guard epoch == sessionEpoch, origin == board.id else { return false }
       board.chatMessages = ChatModerationPolicy.hidingMessages(
         authoredBy: blockedUserId,
         from: board.chatMessages
@@ -1406,22 +1434,28 @@ final class AppModel {
          !board.chatMessages.contains(where: { $0.id == replyId }) {
         replyToBoardMessageId = nil
       }
+      blockListRequest = UUID()
+      isBlockedUsersLoading = false
       if !blockedUsers.contains(where: { $0.userId == blockedUserId }) {
         blockedUsers.insert(
           BlockedUser(
             userId: blockedUserId,
-            displayName: message.authorName ?? "Member",
+            displayName: name,
             blockedAt: ISO8601DateFormatter().string(from: Date())
           ),
           at: 0
         )
       }
       storeCurrentBoardSnapshot()
-      boardFeedback = "\(message.authorName ?? "This member") is blocked."
+      boardFeedback = "\(name) is blocked."
       boardError = nil
       persist()
-      return true
+      await refreshCurrentBoardSilently()
+      guard epoch == sessionEpoch, origin == board.id else { return false }
+      _ = await loadBoardExpenses()
+      return epoch == sessionEpoch
     } catch {
+      guard epoch == sessionEpoch, origin == board.id else { return false }
       boardError = readable(error)
       return false
     }
@@ -1429,28 +1463,37 @@ final class AppModel {
 
   func loadBlockedUsers() async {
     guard let session = authSession else { return }
+    let request = UUID()
+    blockListRequest = request
     isBlockedUsersLoading = true
     blockedUsersError = nil
-    defer { isBlockedUsersLoading = false }
+    defer { if blockListRequest == request { isBlockedUsersLoading = false } }
     do {
-      blockedUsers = try await api.listBlocks(accessToken: session.accessToken)
+      let users = try await api.listBlocks(accessToken: session.accessToken)
+      guard blockListRequest == request else { return }
+      blockedUsers = users
     } catch {
+      guard blockListRequest == request else { return }
       blockedUsersError = readable(error)
     }
   }
 
   func unblockUser(_ blockedUser: BlockedUser) async {
     guard let session = authSession else { return }
+    let epoch = sessionEpoch
     do {
       try await api.unblockUser(accessToken: session.accessToken, userId: blockedUser.userId)
+      guard epoch == sessionEpoch else { return }
+      blockListRequest = UUID()
+      isBlockedUsersLoading = false
       blockedUsers.removeAll { $0.userId == blockedUser.userId }
-      if let boardId = board.id {
-        try await loadBoard(id: boardId)
-      }
+      if let boardId = board.id { try await loadBoard(id: boardId) }
+      guard epoch == sessionEpoch else { return }
       boardFeedback = "\(blockedUser.displayName) is unblocked."
       blockedUsersError = nil
       persist()
     } catch {
+      guard epoch == sessionEpoch else { return }
       blockedUsersError = readable(error)
     }
   }
@@ -1466,7 +1509,7 @@ final class AppModel {
     toneWasExplicit: Bool? = nil
   ) async throws -> MobileBoardLoadResponse {
     guard isAdvisorFeatureEnabled else {
-      throw HomeboardAPIError.server("Advisor isn't available in this beta.")
+      throw HomeboardAPIError.server("Advisor is unavailable in this version.")
     }
     guard let session = authSession, let boardId = board.id else {
       throw HomeboardAPIError.missingSession
@@ -1905,9 +1948,10 @@ final class AppModel {
     )
   }
 
+#if DEBUG
   func createAdvisorFunding(amountCents: Int) async -> MobileAdvisorFundResponse? {
     guard isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return nil
     }
     guard let session = authSession, let boardId = board.id else {
@@ -1926,6 +1970,7 @@ final class AppModel {
     }
   }
 
+#endif
   @discardableResult
   func completeAdvisorSetup(
     hasOfferLetter: Bool,
@@ -1943,7 +1988,7 @@ final class AppModel {
     priorities: [String]
   ) async -> Bool {
     guard isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return false
     }
     let previousProfile = profile
@@ -1980,7 +2025,7 @@ final class AppModel {
   @discardableResult
   func markAdvisorOutreachSent(for payload: AdvisorMessagePayload, method: String) async -> Bool {
     guard isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return false
     }
     // Prefer the specific target carried in the payload; fall back to the strongest
@@ -2019,7 +2064,7 @@ final class AppModel {
 
   func loadAdvisorApplicationPacket(listingId: String) async -> AdvisorApplicationPacket? {
     guard isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return nil
     }
     guard let session = authSession, let boardId = board.id else {
@@ -2040,7 +2085,7 @@ final class AppModel {
 
   func loadAdvisorReplyThreads() async -> [AdvisorReplyThreadOption] {
     guard isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return []
     }
     guard let session = authSession, let boardId = board.id else {
@@ -2077,7 +2122,7 @@ final class AppModel {
     extractionSource: String
   ) async -> AdvisorReplySubmissionResult? {
     guard isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return nil
     }
     guard let session = authSession, let boardId = board.id else {
@@ -2245,7 +2290,7 @@ final class AppModel {
 
   func optimizeRoomAssignment(listingId: String, rooms: [AdvisorRoomInput]) async -> AdvisorRoomAssignmentResult? {
     guard isAdvisorFeatureEnabled else {
-      boardError = "Advisor isn't available in this beta."
+      boardError = "Advisor is unavailable in this version."
       return nil
     }
     guard let session = authSession, let boardId = board.id else {
@@ -2361,9 +2406,15 @@ final class AppModel {
     }
   }
 
+  var deletionNotice: String?
+  var deletingAccount = false
+
   func deleteAccount() {
-    guard let session = authSession else { return }
+    guard let session = authSession, !deletingAccount else { return }
+    deletingAccount = true
+    let epoch = sessionEpoch
     Task {
+      defer { deletingAccount = false }
       do {
         var authorizationCode: String?
         if session.authProvider == "apple" {
@@ -2380,10 +2431,12 @@ final class AppModel {
             authorizationCode = nil
           }
         }
-        try await api.deleteAccount(
+        guard sessionEpoch == epoch else { return }
+        let result = try await api.deleteAccount(
           accessToken: session.accessToken,
           appleAuthorizationCode: authorizationCode
         )
+        guard sessionEpoch == epoch else { return }
         advisorOutcomeMemory.clear(userId: session.userId)
         advisorSensitiveStore.delete(userId: session.userId)
         commuteService.purgeAccount(session.userId)
@@ -2391,8 +2444,10 @@ final class AppModel {
         HomeboardShareBootDiagnosticStore.clear()
         NativeAuthSessionStore.delete()
         clearSessionState()
-        boardFeedback = "Your account and Homeboard data were deleted."
+        deletionNotice = result.notice(usedApple: session.authProvider == "apple")
       } catch {
+        guard epoch == sessionEpoch else { return }
+        deletionNotice = "We couldn't confirm deletion. Check your connection and try again or contact support@joinhomeboard.com."
         boardError = readable(error)
       }
       persist()
@@ -2929,6 +2984,11 @@ final class AppModel {
 
   private func clearSessionState() {
     sessionEpoch = UUID()
+    blockListRequest = UUID()
+    blockedUsers.removeAll()
+    blockedUsersError = nil
+    isBlockedUsersLoading = false
+    PendingNativeDiagnostics.resetConsent()
     activeListingInventoryRequestID = nil
     listingUploadTask?.cancel()
     listingUploadTask = nil
@@ -2988,6 +3048,11 @@ final class AppModel {
   /// not authorization. They must never survive a change in authenticated user.
   private func clearWorkspaceStateForAccountTransition() {
     sessionEpoch = UUID()
+    blockListRequest = UUID()
+    blockedUsers.removeAll()
+    blockedUsersError = nil
+    isBlockedUsersLoading = false
+    PendingNativeDiagnostics.resetConsent()
     activeListingInventoryRequestID = nil
     listingUploadTask?.cancel()
     listingUploadTask = nil
@@ -3296,7 +3361,7 @@ final class AppModel {
     guard !message.isEmpty, !isPostingBoardUpdate else { return false }
     guard isAdvisorFeatureEnabled
       || !ChatReplySendPolicy.isAdvisorRequest(content: message, replyTarget: nil) else {
-      boardError = "Advisor isn't available in this beta. Your message is still in the composer."
+      boardError = "Advisor is unavailable in this version. Your message is still in the composer."
       return false
     }
 
@@ -4256,7 +4321,8 @@ final class AppModel {
   }
 
   func uploadPendingNativeDiagnostics() async {
-    guard let session = authSession else { return }
+    guard PendingNativeDiagnostics.enabled, let session = authSession else { return }
+    let epoch = sessionEpoch
     let payloads = PendingNativeDiagnostics.snapshot()
     guard !payloads.isEmpty else { return }
     do {
@@ -4264,6 +4330,7 @@ final class AppModel {
         accessToken: session.accessToken,
         payloads: payloads
       )
+      guard sessionEpoch == epoch else { return }
       PendingNativeDiagnostics.removeFirst(payloads.count)
     } catch {
       // Keep diagnostics queued for the next authenticated launch.
@@ -4725,22 +4792,10 @@ final class AppModel {
       .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let displayTitle = capturedPageTitle.isEmpty ? address : capturedPageTitle
     let unit = shared.unit?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    let remoteImage = shared.imageURL?
-      .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     let photoURL = HomeboardSharedImportStore.hasPreviewImage(for: shared.id)
       ? HomeboardSharedImportStore.previewImageReference(for: shared.id)
-      : remoteImage
-    let contactInfo: ListingContactInfo?
-    if shared.agentName != nil || shared.agentPhone != nil || shared.agentEmail != nil || shared.brokerage != nil {
-      contactInfo = ListingContactInfo(
-        agentName: shared.agentName,
-        agentPhone: shared.agentPhone,
-        agentEmail: shared.agentEmail,
-        brokerage: shared.brokerage
-      )
-    } else {
-      contactInfo = nil
-    }
+      : ""
+    let contactInfo: ListingContactInfo? = nil
 
     addManualListing(
       title: displayTitle,

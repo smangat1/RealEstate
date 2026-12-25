@@ -155,10 +155,7 @@ test("mobile Safari Share hands back to a sentence-following page scan", () => {
   assert.match(preprocessorSource, /longitude: coordinate\?\.longitude/);
   assert.match(preprocessorSource, /node\.location\?\.geo/);
   assert.match(preprocessorSource, /completionFunction\(result\)/);
-  assert.match(preprocessorSource, /og:image:secure_url/);
-  assert.match(preprocessorSource, /twitter:image/);
-  assert.match(preprocessorSource, /link\[rel~="image_src"\]/);
-  assert.match(preprocessorSource, /structuredImageURL\(best\(\["image"/);
+  assert.match(preprocessorSource, /imageURL:\s*null/);
   assert.match(preprocessorSource, /visibleListingImageURL/);
   assert.match(preprocessorSource, /data-testid\*="gallery"/);
   assert.match(preprocessorSource, /image\.naturalWidth \|\| rect\.width/);

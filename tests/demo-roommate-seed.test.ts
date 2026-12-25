@@ -103,3 +103,24 @@ test("blocking the fake roommate uses the shared-board rule and hides their mess
     [],
   );
 });
+
+test("review-session is throttled and demo account boundaries prevent cross-board or deletion abuse", () => {
+  const reviewRoute = read("app/api/mobile/review-session/route.ts");
+  const accountRoute = read("app/api/mobile/account/route.ts");
+  const onboardingRoute = read("app/api/mobile/onboarding/route.ts");
+  const boardData = read("lib/board-data.ts");
+  const script = read("scripts/seed-demo-roommate.ts");
+
+  assert.match(reviewRoute, /assertThrottle\(/);
+  assert.match(reviewRoute, /isThrottleError\(error\) \? 429/);
+  assert.match(reviewRoute, /invitation\.board\.title !== DEMO_BOARD_TITLE/);
+  assert.match(reviewRoute, /isDemoAccount: true/);
+  assert.match(accountRoute, /dbUser\?\.isDemoAccount/);
+  assert.match(accountRoute, /status: 403/);
+  assert.match(onboardingRoute, /DEMO_OWNER_EMAIL/);
+  assert.match(onboardingRoute, /status: 403/);
+  assert.match(boardData, /Invitations cannot be modified for the shared review board/);
+  assert.match(boardData, /The shared review account can only access Demo Board/);
+  assert.match(script, /DEMO_SAMPLE_LISTINGS/);
+  assert.match(script, /ensureDemoBoardBaseline/);
+});

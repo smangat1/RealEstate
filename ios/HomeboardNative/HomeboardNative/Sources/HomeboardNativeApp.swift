@@ -13,10 +13,21 @@ enum PendingNativeDiagnostics {
   private static let key = "homeboard.pending-native-diagnostics"
   private static let lock = NSLock()
 
+  static let consentKey = "homeboard.diagnostics.opt-in"
+  static var enabled: Bool { UserDefaults.standard.bool(forKey: consentKey) }
+
+  static func resetConsent() {
+    lock.lock()
+    defer { lock.unlock() }
+    UserDefaults.standard.removeObject(forKey: consentKey)
+    UserDefaults.standard.removeObject(forKey: key)
+  }
+
   static func append(_ payloads: [String]) {
     guard !payloads.isEmpty else { return }
     lock.lock()
     defer { lock.unlock() }
+    guard enabled else { return }
     let existing = UserDefaults.standard.stringArray(forKey: key) ?? []
     UserDefaults.standard.set(Array((existing + payloads).suffix(4)), forKey: key)
   }
@@ -31,6 +42,7 @@ enum PendingNativeDiagnostics {
     guard count > 0 else { return }
     lock.lock()
     defer { lock.unlock() }
+    guard enabled else { return }
     let existing = UserDefaults.standard.stringArray(forKey: key) ?? []
     UserDefaults.standard.set(Array(existing.dropFirst(min(count, existing.count))), forKey: key)
   }

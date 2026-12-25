@@ -2074,6 +2074,7 @@ private struct FinanceExpenseRow: View {
           .lineLimit(1)
       }
       Spacer()
+      BoardSafetyMenu(kind: "expense", id: expense.id, author: expense.contentAuthorId)
       Text(FinanceMath.money(expense.amountCents))
         .font(.subheadline.weight(.bold))
         .foregroundStyle(HomeboardPalette.primaryText)

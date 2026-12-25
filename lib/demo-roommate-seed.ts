@@ -4,6 +4,53 @@ export const DEMO_OWNER_EMAIL = "app-review@joinhomeboard.com";
 export const DEMO_ROOMMATE_USER_ID = "app-review-demo-roommate";
 export const DEMO_ROOMMATE_DISPLAY_NAME = "Demo Roommate";
 
+export const DEMO_SAMPLE_LISTINGS = [
+  {
+    id: "app-review-demo-listing-1",
+    boardListingId: "app-review-demo-board-listing-1",
+    address: "321 Test Lane",
+    unit: "4B",
+    city: "New York",
+    neighborhood: "Upper West Side",
+    price: 3200,
+    bedrooms: 2,
+    bathrooms: 1,
+    squareFeet: 880,
+    description: "Fictional sample rental for App Review comparison and commute checks.",
+    userNotes: "Bright corner living room near the train.",
+  },
+  {
+    id: "app-review-demo-listing-2",
+    boardListingId: "app-review-demo-board-listing-2",
+    address: "456 Example Way",
+    unit: "2A",
+    city: "New York",
+    neighborhood: "Chelsea",
+    price: 3400,
+    bedrooms: 2,
+    bathrooms: 2,
+    squareFeet: 940,
+    description: "Second fictional sample rental for side-by-side shortlist comparison.",
+    userNotes: "Two full bathrooms and quiet courtyard exposure.",
+  },
+] as const;
+
+export const DEMO_BOARD_PROFILE_SEED = {
+  intent: "rent",
+  propertyType: "apartment",
+  locations: JSON.stringify(["New York"]),
+  budgetMin: 2800,
+  budgetMax: 3600,
+  bedroomsPreferred: 2,
+  bedroomsFlexible: JSON.stringify(["2"]),
+  moveInTimeframe: "Next 60 days",
+  mustHaves: JSON.stringify(["Dishwasher", "In-building laundry"]),
+  niceToHaves: JSON.stringify(["Natural light", "Near subway"]),
+  dealbreakers: JSON.stringify(["No pets"]),
+  priorities: JSON.stringify(["commute", "price", "space"]),
+  commuteTarget: "Midtown Manhattan, New York",
+} as const;
+
 export const DEMO_ROOMMATE_MESSAGES = [
   {
     id: "app-review-demo-roommate-message-1",

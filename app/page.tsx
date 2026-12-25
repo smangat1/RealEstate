@@ -1277,8 +1277,8 @@ export default function HomeboardPage() {
                   ["doomscroll listings", "save from any platform, seamless Mac connection included"],
                   ["commute math", "door-to-door transit times for everyone"],
                   ["group shortlist", "vote and react on listings together"],
-                  ["advisor", "automated outreach and texting with agents"],
-                  ["stores nothing", "no data captured outside of saved listings"],
+                  ["group chat", "discuss saved homes and track shared expenses"],
+                  ["private boards", "stores your account, boards, preferences, chat, and expenses"],
                 ].map(([label, desc]) => (
                   <div key={label} style={{ display: "flex", gap: "6px" }}>
                     <span style={{ color: "#9aa0a6", flexShrink: 0 }}>–</span>

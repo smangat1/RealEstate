@@ -488,6 +488,7 @@ test("captured listing photos survive the mobile payload and render with a grace
   assert.match(mapSource, /AsyncImage\(/);
   assert.match(mapSource, /case \.success\(let image\):[\s\S]*?\.scaledToFill\(\)/);
   assert.match(mapSource, /case \.failure:[\s\S]*?placeholderArtwork/);
-  assert.match(boardDataSource, /const capturedImageUrl = input\.imageUrl\?\.trim\(\)/);
+  assert.match(boardDataSource, /const rawCapturedImageUrl = input\.imageUrl\?\.trim\(\)/);
+  assert.match(boardDataSource, /isApprovedListingImageUrl\(rawCapturedImageUrl\)/);
   assert.match(boardDataSource, /capturedImageUrl \? \{ images: json\(\[capturedImageUrl\]\) \} : \{\}/);
 });

@@ -440,8 +440,7 @@ test("onboarding skips arbitrary group size and captures routable commute access
   assert.match(authViewSource, /latitudeDelta: 1\.2, longitudeDelta: 1\.2/);
   assert.match(authViewSource, /resolveRegionIfNeeded\(for: pendingCity\)/);
   assert.match(authViewSource, /Midtown Manhattan or 350 5th Ave/);
-  assert.match(authViewSource, /For privacy, you can enter only your office neighborhood/);
-  assert.match(authViewSource, /An exact address is never required/);
+  assert.match(authViewSource, /Your board members can see this destination\. Apple Maps receives searches and route endpoints\. Use a neighborhood, or skip commute matching\./);
   assert.match(authViewSource, /Your office neighborhood is enough if a precise address feels unsafe/);
   assert.match(authViewSource, /Car or consistent ride/);
   assert.match(authViewSource, /No car, transit first/);

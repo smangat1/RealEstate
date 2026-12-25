@@ -81,6 +81,7 @@ export type MobileListingPreviewPayload = {
     providerFetchedAt: string | null;
     exactSourceConfirmedAt: string | null;
   };
+  contentAuthorId?: string | null;
   groupNote: string;
   photoUrl: string;
   unit: string;
@@ -90,7 +91,7 @@ export type MobileListingPreviewPayload = {
   latitude: number | null;
   longitude: number | null;
   reactions: { name: string; vote: "love" | "like" | "maybe" | "pass" | "veto"; note: string | null }[];
-  comments: { id: string; name: string; content: string; createdAt: string }[];
+  comments: { id: string; authorUserId?: string | null; name: string; content: string; createdAt: string }[];
   ratings: {
     id: string;
     memberId: string;
@@ -764,6 +765,7 @@ export function buildMobileBoardPayload(data: BoardPageData): MobileBoardPayload
         const ratings = data.listingRatingsByBoardListingId[entry.id] ?? [];
         return {
           id: entry.id,
+          contentAuthorId: entry.contentAuthorId,
           listingId: entry.listingId,
           title: listingDisplayTitle(entry.listing),
           address: entry.listing.address ?? "",
@@ -837,6 +839,7 @@ export function buildMobileBoardPayload(data: BoardPageData): MobileBoardPayload
           })),
           comments: comments.map((comment) => ({
             id: comment.id,
+            authorUserId: comment.authorUserId,
             name: comment.roommate.name,
             content: comment.content,
             createdAt: comment.createdAt,

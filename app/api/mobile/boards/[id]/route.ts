@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getBoardPageData, renameBoard, saveBoardProfile } from "@/lib/board-data";
+import { isCommunityRuleError, sharedContentWarning } from "@/lib/content-filter";
 import { requireMobileAppUser } from "@/lib/mobile-auth";
 import { buildMobileBoardPayload } from "@/lib/mobile-payloads";
 import { sendOperationalAlert } from "@/lib/monitoring";
@@ -136,9 +137,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   } catch (error) {
     await sendOperationalAlert(error, { area: "mobile_api", operation: "save_board_brief", requestId: request.headers.get("x-homeboard-request-id") });
     const message = error instanceof Error ? error.message : "Unable to save board brief.";
+    const status = message === "MOBILE_AUTH_REQUIRED" ? 401 : isCommunityRuleError(error) ? 400 : 500;
     return NextResponse.json(
-      { error: message === "MOBILE_AUTH_REQUIRED" ? "Unauthorized" : "Unable to save board brief." },
-      { status: message === "MOBILE_AUTH_REQUIRED" ? 401 : 500 },
+      { error: status === 401 ? "Unauthorized" : status === 400 ? sharedContentWarning : "Unable to save board brief." },
+      { status },
     );
   }
 }
@@ -164,9 +166,10 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   } catch (error) {
     await sendOperationalAlert(error, { area: "mobile_api", operation: "rename_board", requestId: request.headers.get("x-homeboard-request-id") });
     const message = error instanceof Error ? error.message : "Unable to rename board.";
+    const status = message === "MOBILE_AUTH_REQUIRED" ? 401 : isCommunityRuleError(error) ? 400 : 500;
     return NextResponse.json(
-      { error: message === "MOBILE_AUTH_REQUIRED" ? "Unauthorized" : "Unable to rename board." },
-      { status: message === "MOBILE_AUTH_REQUIRED" ? 401 : 500 },
+      { error: status === 401 ? "Unauthorized" : status === 400 ? sharedContentWarning : "Unable to rename board." },
+      { status },
     );
   }
 }

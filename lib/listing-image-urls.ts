@@ -73,6 +73,11 @@ export function refreshListingImageUrl(value: string) {
   return path ? signedListingImageUrl(path) : value;
 }
 
+export function isApprovedListingImageUrl(value: string | null | undefined) {
+  if (!value) return false;
+  return listingImageStoragePath(value.trim()) !== null;
+}
+
 export function verifyListingImageSignature(path: string, expiresAt: number, supplied: string) {
   if (!validStoragePath(path) || !Number.isSafeInteger(expiresAt)) return false;
   const now = Math.floor(Date.now() / 1_000);

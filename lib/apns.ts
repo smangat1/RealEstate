@@ -284,8 +284,8 @@ export async function notifyBoardChat(input: {
   return notifyBoardMembers({
     boardId: input.boardId,
     type: "board_chat",
-    title: `${input.authorName} in ${board?.title ?? "Homeboard"}`,
-    body: input.content,
+    title: board?.title ?? "Homeboard",
+    body: "New message in group chat.",
     excludeUserIds: [
       ...(input.authorUserId ? [input.authorUserId] : []),
       ...blocks.map((block) => block.blockerUserId),

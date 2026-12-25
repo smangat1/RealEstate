@@ -109,9 +109,31 @@ test("filter runs before mobile storage and inside the shared web send path", ()
   assert.match(boardData, /checkObjectionableText\(message\).*COMMUNITY_RULES_MESSAGE/);
 });
 
-test("push excludes users who blocked the sender", () => {
+test("push excludes users who blocked the sender and omits private chat text", () => {
   assert.match(apns, /where: \{ blockedUserId: input\.authorUserId \}/);
   assert.match(apns, /blocks\.map\(\(block\) => block\.blockerUserId\)/);
+  const notifyChatBlock = apns.slice(apns.indexOf("export async function notifyBoardChat"));
+  assert.doesNotMatch(notifyChatBlock, /body:\s*input\.content/);
+  assert.match(notifyChatBlock, /body:\s*"New message in group chat\."/);
+});
+
+test("shared content reports, visibility, and moderator queue cover comments, listings, photos, expenses, and members", () => {
+  const reportsRoute = readFileSync("app/api/mobile/boards/[id]/reports/route.ts", "utf8");
+  const expensesRoute = readFileSync("app/api/mobile/boards/[id]/expenses/route.ts", "utf8");
+  const moderationRoute = readFileSync("app/api/moderation/reports/route.ts", "utf8");
+  const moderationQueue = readFileSync("lib/moderation-queue.ts", "utf8");
+
+  assert.match(reportsRoute, /z\.enum\(\["comment", "listing", "photo", "expense", "member"\]\)/);
+  assert.match(reportsRoute, /sendOperationalAlert/);
+  assert.match(expensesRoute, /listingHidden \? null/);
+  assert.match(expensesRoute, /payerHidden \? "Hidden member"/);
+  assert.match(boardData, /hiddenAuthorNames/);
+  assert.match(boardData, /hiddenListingLabels/);
+  assert.match(boardData, /"board_update"/);
+  assert.match(boardData, /providerData: null/);
+  assert.match(moderationRoute, /isOperatorUser/);
+  assert.match(moderationQueue, /listContentReports/);
+  assert.match(moderationQueue, /resolveContentReport/);
 });
 
 test("moderation tables are service-only, RLS-enabled, and deletion-safe", () => {

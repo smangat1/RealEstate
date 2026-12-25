@@ -66,18 +66,11 @@ test("Advisor regeneration always sends the current explicit Include filter", ()
   assert.match(engineSource, /inclusionLabels\.includes\(label\.toLowerCase\(\)\)/);
 });
 
-test("PaymentSheet uses a server client secret and refreshes wallet only after completion", () => {
-  assert.match(card, /createAdvisorFunding\(amountCents:/);
-  assert.match(card, /PaymentSheet\(paymentIntentClientSecret: clientSecret/);
-  assert.match(card, /case \.completed:[\s\S]*?refreshAdvisorWalletStatus\(\)/);
-
-  const canceled = card.match(/case \.canceled:[\s\S]*?case \.failed/)?.[0] ?? "";
-  assert.doesNotMatch(canceled, /refreshAdvisorWalletStatus/);
-  const failed = card.match(/case \.failed\(let error\):[\s\S]*?\n        }/)?.[0] ?? "";
-  assert.doesNotMatch(failed, /refreshAdvisorWalletStatus/);
-
-  assert.match(config, /stripePublishableKey/);
-  assert.doesNotMatch(`${card}\n${config}\n${api}`, /sk_(?:test|live)_/);
+test("release app excludes the wallet, Stripe SDK and funding endpoint", () => {
+  assert.doesNotMatch(card + config, /StripePaymentSheet|StripeCore|stripePublishableKey|PaymentSheet\(/);
+  assert.match(card, /#if DEBUG\s+struct AdvisorWalletPanel[\s\S]*?#endif/);
+  assert.match(api, /#if DEBUG\s+func createAdvisorFundingIntent[\s\S]*?#endif/);
+  assert.doesNotMatch(card + config + api, /sk_(?:test|live)_/);
 });
 
 test("operator-only Advisor test mode simulates funding without Stripe", () => {
@@ -109,10 +102,9 @@ test("legacy or malformed Advisor payloads fall back without fabricating control
   assert.match(card, /legacyMessage/);
 });
 
-test("Advisor has a separate replayable onboarding with the funding and send contract", () => {
+test("Advisor has a separate replayable onboarding with the send contract in debug builds", () => {
   assert.match(card, /struct AdvisorOnboardingView/);
-  assert.match(card, /\$4 rolling threshold/);
-  assert.match(card, /Seven days of access/);
+  assert.doesNotMatch(card, /rolling threshold|Seven days of access/);
   assert.match(card, /Nothing sends automatically/);
   assert.match(card, /Status follows the composer report/);
   assert.match(card, /showsAdvisorOnboarding = true/);

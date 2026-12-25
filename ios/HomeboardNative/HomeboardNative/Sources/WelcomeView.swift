@@ -304,6 +304,17 @@ struct WelcomeView: View {
 
         fullAccountButtons
 
+        VStack(spacing: 8) {
+          Text("Your invited group can see your budget, search preferences and any commute destination you add. Keep conversations respectful.")
+            .font(.caption).foregroundStyle(HomeboardPalette.secondaryText)
+          HStack(spacing: 16) {
+            Link("Privacy", destination: HomeboardConfig.publicWebBaseURL.appending(path: "privacy"))
+            Link("Rules", destination: HomeboardConfig.publicWebBaseURL.appending(path: "terms"))
+            Link("Support", destination: HomeboardConfig.publicWebBaseURL.appending(path: "support"))
+          }
+          .font(.footnote.bold()).frame(minHeight: 44)
+        }
+
         Spacer(minLength: 12)
 
         HStack(spacing: 7) {

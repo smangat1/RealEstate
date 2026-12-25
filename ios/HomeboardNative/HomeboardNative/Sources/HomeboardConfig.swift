@@ -49,12 +49,6 @@ enum HomeboardConfig {
     return false
   }
 
-  static var stripePublishableKey: String {
-    let value = (Bundle.main.object(forInfoDictionaryKey: "HomeboardStripePublishableKey") as? String)?
-      .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    return value.contains("$(") ? "" : value
-  }
-
   static var backendBaseURL: URL {
     #if DEBUG
     if UITestFixtureState.enabled { return URL(string: "https://homeboard-fixture.invalid")! }

@@ -55,3 +55,17 @@ export function shareBoardWhere(leftUserId: string, rightUserId: string) {
     ],
   };
 }
+
+export type SharedContentKind = "comment" | "listing" | "photo" | "expense" | "member";
+
+export function contentVisibility(
+  blocks: { blockedUserId: string }[],
+  reports: { contentKey: string | null }[],
+) {
+  const authors = new Set(blocks.map((item) => item.blockedUserId));
+  const reported = new Set(reports.map((item) => item.contentKey));
+  return (kind: SharedContentKind, id: string, author?: string | null) =>
+    reported.has(`${kind}:${id}`)
+    || (kind === "photo" && reported.has(`listing:${id}`))
+    || (!!author && authors.has(author));
+}

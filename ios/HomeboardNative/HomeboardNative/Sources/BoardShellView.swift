@@ -1009,9 +1009,11 @@ private struct ConversationView: View {
             .padding(18)
             .homeboardPanel()
           } else {
+            #if DEBUG
             if appModel.isAdvisorFeatureEnabled {
               AdvisorWalletPanel()
             }
+            #endif
 
             ForEach(appModel.visibleBoardMessages) { message in
               boardMessageBubble(message)

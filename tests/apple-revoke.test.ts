@@ -7,6 +7,7 @@ import {
   createAppleClientSecret,
   revokeAppleAuthorizationCode,
 } from "../lib/apple-revoke";
+import { runPendingAccountDeletionRetries } from "../lib/account-deletion-cleanup";
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
@@ -135,4 +136,42 @@ test("native deletion requests a fresh no-scope code and skips the review sessio
   assert.match(appModel, /error\.code == \.canceled/);
   assert.match(api, /session\.authProvider = "review"/);
   assert.match(api, /appleAuthorizationCode: appleAuthorizationCode/);
+});
+
+test("pending auth deletion retries clean up application data and tolerate already-removed auth users", async () => {
+  const cleaned: string[] = [];
+  const deleted: string[] = [];
+  const result = await runPendingAccountDeletionRetries({
+    listAuthUsers: async () => [
+      { id: "auth-pending-1", app_metadata: { homeboard_deletion_pending: true } },
+      { id: "auth-pending-2", app_metadata: { homeboard_deletion_pending: true } },
+      { id: "auth-active", app_metadata: {} },
+    ],
+    cleanupApplicationUser: async (authUserId) => {
+      cleaned.push(authUserId);
+    },
+    deleteAuthUser: async (authUserId) => {
+      deleted.push(authUserId);
+      if (authUserId === "auth-pending-2") {
+        return { error: { message: "transient failure" } };
+      }
+      return { error: null };
+    },
+  });
+
+  assert.deepEqual(cleaned, ["auth-pending-1", "auth-pending-2"]);
+  assert.deepEqual(deleted, ["auth-pending-1", "auth-pending-2"]);
+  assert.deepEqual(result, { scanned: 3, deleted: 1, failed: 1 });
+});
+
+test("account deletion returns appleRevocationRequired and cleanup cron is authorized", () => {
+  const accountRoute = readFileSync("app/api/mobile/account/route.ts", "utf8");
+  const cleanupCron = readFileSync("app/api/cron/cleanup/route.ts", "utf8");
+  const deletionLib = readFileSync("lib/account-deletion.ts", "utf8");
+
+  assert.match(accountRoute, /appleRevocationRequired/);
+  assert.match(cleanupCron, /isAdvisorCronRequestAuthorized/);
+  assert.match(cleanupCron, /retryPendingAccountDeletions/);
+  assert.match(cleanupCron, /purgeExpiredRecentlyDeletedListings/);
+  assert.match(deletionLib, /RECENTLY_DELETED_PURGE_MS = 7 \* 24 \* 60 \* 60 \* 1_000/);
 });

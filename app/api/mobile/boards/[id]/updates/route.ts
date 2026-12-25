@@ -4,6 +4,7 @@ import { z } from "zod";
 import { assertThrottle, isThrottleError } from "@/lib/action-throttle";
 import { stageAdvisorPreferenceProposal } from "@/lib/advisor-preference-service";
 import { addManualBoardUpdate, getBoardPageData } from "@/lib/board-data";
+import { isCommunityRuleError, sharedContentWarning } from "@/lib/content-filter";
 import { notifyBoardChat } from "@/lib/apns";
 import { requireMobileAppUser } from "@/lib/mobile-auth";
 import { buildMobileBoardPayload } from "@/lib/mobile-payloads";
@@ -91,15 +92,18 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       requestId: request.headers.get("x-homeboard-request-id"),
     });
     const message = error instanceof Error ? error.message : "Unable to update board.";
+    const status = message === "MOBILE_AUTH_REQUIRED" ? 401 : isThrottleError(error) ? 429 : isCommunityRuleError(error) ? 400 : 500;
     return NextResponse.json(
       {
-        error: message === "MOBILE_AUTH_REQUIRED"
+        error: status === 401
           ? "Unauthorized"
-          : isThrottleError(error)
+          : status === 429
             ? message
-            : "Unable to update board.",
+            : status === 400
+              ? sharedContentWarning
+              : "Unable to update board.",
       },
-      { status: message === "MOBILE_AUTH_REQUIRED" ? 401 : isThrottleError(error) ? 429 : 500 },
+      { status },
     );
   }
 }

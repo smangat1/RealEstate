@@ -12,6 +12,45 @@ final class HomeboardNativeTests: XCTestCase {
     "homeboard.native.pending-operations",
   ]
 
+  func testSignOutPurgesModerationStateAndDiagnosticConsent() {
+    let model = AppModel()
+    model.blockedUsers = [BlockedUser(userId: "fixture", displayName: "Example", blockedAt: "today")]
+    model.blockedUsersError = "old error"
+    model.isBlockedUsersLoading = true
+    UserDefaults.standard.set(true, forKey: PendingNativeDiagnostics.consentKey)
+    PendingNativeDiagnostics.append(["example"])
+    model.signOut()
+    XCTAssertTrue(model.blockedUsers.isEmpty)
+    XCTAssertNil(model.blockedUsersError)
+    XCTAssertFalse(model.isBlockedUsersLoading)
+    XCTAssertFalse(PendingNativeDiagnostics.enabled)
+    XCTAssertTrue(PendingNativeDiagnostics.snapshot().isEmpty)
+  }
+
+  func testDelayedBlockListCannotPopulateAnotherAccount() async {
+    let previous = AdvisorWalletURLProtocol.response
+    AdvisorWalletURLProtocol.response = { _ in
+      .init(status: 200, body: #"{"blocks":[{"userId":"old","displayName":"First user","blockedAt":"today"}]}"#, delay: 0.2)
+    }
+    defer { AdvisorWalletURLProtocol.response = previous }
+    let model = makeWalletTestModel(userID: "first", boardID: "board-a")
+    let pending = Task { await model.loadBlockedUsers() }
+    try? await Task.sleep(nanoseconds: 40_000_000)
+    model.signOut()
+    await pending.value
+    XCTAssertTrue(model.blockedUsers.isEmpty)
+    XCTAssertNil(model.blockedUsersError)
+  }
+
+  func testDeletionNoticeDistinguishesIncompleteCleanup() {
+    let pending = AccountDeletionResult(ok: true, authCleanupPending: true, appleRevoked: false, appleRevocationRequired: true)
+    XCTAssertTrue(pending.notice(usedApple: false).contains("pending"))
+    XCTAssertTrue(pending.notice(usedApple: true).contains("Sign in with Apple"))
+    let done = AccountDeletionResult(ok: true, authCleanupPending: false, appleRevoked: true, appleRevocationRequired: true)
+    XCTAssertFalse(done.notice(usedApple: true).contains("pending"))
+    XCTAssertFalse(done.notice(usedApple: true).contains("Sign in with Apple"))
+  }
+
   func testApplicationPreparationChoicesRoundTripWithoutClobberingNotes() throws {
     let readiness = RentalReadiness(
       hasOfferLetter: false,
@@ -257,7 +296,7 @@ final class HomeboardNativeTests: XCTestCase {
     XCTAssertEqual(requestCount, 0)
     XCTAssertEqual(model.boardMessageDraft, "@advisor draft outreach")
     XCTAssertTrue(model.board.chatMessages.isEmpty)
-    XCTAssertEqual(model.boardError, "Advisor isn't available in this beta. Your message is still in the composer.")
+    XCTAssertEqual(model.boardError, "Advisor is unavailable in this version. Your message is still in the composer.")
 
     var payload = AdvisorMessagePayload()
     payload.messageId = "advisor-card"
@@ -275,7 +314,7 @@ final class HomeboardNativeTests: XCTestCase {
     XCTAssertEqual(requestCount, 0)
     XCTAssertEqual(model.boardMessageDraft, "Make it shorter")
     XCTAssertEqual(model.board.chatMessages.map(\.id), ["advisor-card"])
-    XCTAssertEqual(model.boardError, "Advisor isn't available in this beta. Your message is still in the composer.")
+    XCTAssertEqual(model.boardError, "Advisor is unavailable in this version. Your message is still in the composer.")
   }
 
   func testBoardMessageRequestEncodesReplyTargetWithoutCopyingQuotedText() async throws {
@@ -467,7 +506,7 @@ final class HomeboardNativeTests: XCTestCase {
 
   @MainActor
   private func advisorMemoryModel(memory: AdvisorOutcomeMemory) -> AppModel {
-    let model = AppModel(api: HomeboardAPI(), advisorOutcomeMemory: memory)
+    let model = AppModel(api: HomeboardAPI(), advisorOutcomeMemory: memory, advisorEnabled: true)
     model.authSession = NativeAuthSession(
       accessToken: "token-a", refreshToken: "refresh-a", userId: "user-a",
       email: "user-a@example.com", displayName: "User A"
@@ -701,7 +740,7 @@ final class HomeboardNativeTests: XCTestCase {
     other.userId = "user-b"
     other.messageId = "message-b"
     memory.record(other)
-    let model = AppModel(api: HomeboardAPI(), advisorOutcomeMemory: memory)
+    let model = AppModel(api: HomeboardAPI(), advisorOutcomeMemory: memory, advisorEnabled: true)
     model.authSession = NativeAuthSession(
       accessToken: "token-a", refreshToken: "refresh-a", userId: "user-a",
       email: "user-a@example.com", displayName: "User A"

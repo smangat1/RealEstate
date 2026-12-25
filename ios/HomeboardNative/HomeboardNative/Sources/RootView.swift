@@ -91,6 +91,11 @@ struct RootView: View {
     .onOpenURL { url in
       appModel.handleIncomingURL(url)
     }
+    .alert("Account deletion", isPresented: Binding(
+      get: { appModel.deletionNotice != nil },
+      set: { if !$0 { appModel.deletionNotice = nil } }
+    )) { Button("OK") { appModel.deletionNotice = nil } }
+    message: { Text(appModel.deletionNotice ?? "") }
     .alert(
       "Couldn’t open invitation",
       isPresented: Binding(

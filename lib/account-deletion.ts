@@ -2,6 +2,10 @@ import "server-only";
 
 import type { Prisma } from "@prisma/client";
 
+import {
+  type PendingAuthUser,
+  runPendingAccountDeletionRetries,
+} from "@/lib/account-deletion-cleanup";
 import { LISTING_IMAGE_BUCKET, listingImageStoragePath } from "@/lib/listing-image-urls";
 import { prisma } from "@/lib/prisma";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -81,8 +85,7 @@ export function stripAccountUploadUrls(
     const path = listingImageStoragePath(value);
     if (!path) return true;
     const [first, second] = path.split("/");
-    return !(first === userId && boardIdSet.has(second))
-      && !(second === userId && boardIdSet.has(first));
+    return first !== userId && !(second === userId && boardIdSet.has(first));
   });
 
   return filtered.length === parsed.length ? images : JSON.stringify(filtered);
@@ -115,15 +118,19 @@ export async function prepareAccountDeletion(userId: string): Promise<AccountDel
   ]);
 
   const relatedBoardIds = unique(relatedBoards.map((board) => board.id));
-  const imageListings = relatedBoardIds.length === 0
-    ? []
-    : await prisma.listing.findMany({
-        where: {
-          images: { not: null },
-          boardListings: { some: { boardId: { in: relatedBoardIds } } },
-        },
-        select: { id: true, images: true },
-      });
+  const imageOrFilters: Prisma.ListingWhereInput[] = [
+    { images: { contains: `${userId}/` } },
+    ...(relatedBoardIds.length > 0
+      ? [{ boardListings: { some: { boardId: { in: relatedBoardIds } } } }]
+      : []),
+  ];
+  const imageListings = await prisma.listing.findMany({
+    where: {
+      images: { not: null },
+      OR: imageOrFilters,
+    },
+    select: { id: true, images: true },
+  });
 
   return {
     userId,
@@ -182,13 +189,25 @@ export async function deleteAccountApplicationData(plan: AccountDeletionPlan) {
     }
 
     await transaction.chatMessage.deleteMany({ where: { authorUserId: plan.userId } });
-    if (plan.relatedBoardIds.length > 0 && plan.actorNames.length > 0) {
+    if (plan.ownedBoardIds.length > 0) {
+      await transaction.boardEvent.deleteMany({
+        where: { boardId: { in: plan.ownedBoardIds } },
+      });
+    }
+    const sharedBoardIds = plan.relatedBoardIds.filter(
+      (boardId) => !plan.ownedBoardIds.includes(boardId),
+    );
+    if (sharedBoardIds.length > 0 && plan.actorNames.length > 0) {
       await transaction.boardEvent.deleteMany({
         where: {
-          boardId: { in: plan.relatedBoardIds },
+          boardId: { in: sharedBoardIds },
           OR: [
             { actorName: { in: plan.actorNames } },
-            ...plan.actorNames.map((name) => ({ content: { contains: name } })),
+            ...plan.actorNames.flatMap((name) => [
+              { content: { startsWith: `${name} ` } },
+              { content: { startsWith: `${name}:` } },
+              { content: { startsWith: `${name}'s ` } },
+            ]),
           ],
         },
       });
@@ -217,5 +236,80 @@ export async function deleteAccountApplicationData(plan: AccountDeletionPlan) {
         },
       });
     }
+  });
+}
+
+const RECENTLY_DELETED_PURGE_MS = 7 * 24 * 60 * 60 * 1_000;
+
+export async function retryPendingAccountDeletions(dependencies?: {
+  listAuthUsers?: () => Promise<PendingAuthUser[]>;
+  deleteAuthUser?: (authUserId: string) => Promise<{ error: { message?: string } | null }>;
+  cleanupApplicationUser?: (authUserId: string) => Promise<void>;
+}) {
+  const listAuthUsers = dependencies?.listAuthUsers ?? (async () => {
+    const pending: PendingAuthUser[] = [];
+    for (let page = 1; page <= 20; page += 1) {
+      const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+      if (error) throw error;
+      const users = data.users ?? [];
+      for (const user of users) {
+        if (user.app_metadata?.homeboard_deletion_pending === true) {
+          pending.push({ id: user.id, app_metadata: user.app_metadata });
+        }
+      }
+      if (users.length < 200) break;
+    }
+    return pending;
+  });
+
+  const deleteAuthUser = dependencies?.deleteAuthUser
+    ?? ((authUserId: string) => supabaseAdmin.auth.admin.deleteUser(authUserId));
+
+  const cleanupApplicationUser = dependencies?.cleanupApplicationUser ?? (async (authUserId: string) => {
+    const dbUser = await prisma.user.findUnique({
+      where: { authUserId },
+      select: { id: true },
+    });
+    if (!dbUser) return;
+    const plan = await prepareAccountDeletion(dbUser.id);
+    await deleteAccountListingImages(plan);
+    await deleteAccountApplicationData(plan);
+  });
+
+  return runPendingAccountDeletionRetries({
+    listAuthUsers,
+    deleteAuthUser,
+    cleanupApplicationUser,
+  });
+}
+
+export async function purgeExpiredRecentlyDeletedListings(now = new Date()) {
+  const cutoff = new Date(now.getTime() - RECENTLY_DELETED_PURGE_MS);
+  const expired = await prisma.boardListing.findMany({
+    where: { deletedAt: { lte: cutoff } },
+    select: { id: true, listingId: true },
+  });
+  if (expired.length === 0) {
+    return { purgedBoardListings: 0, purgedOrphanListings: 0 };
+  }
+
+  const boardListingIds = expired.map((row) => row.id);
+  const candidateListingIds = unique(expired.map((row) => row.listingId));
+  return prisma.$transaction(async (transaction) => {
+    const removedBoardListings = await transaction.boardListing.deleteMany({
+      where: { id: { in: boardListingIds }, deletedAt: { lte: cutoff } },
+    });
+    const removedListings = await transaction.listing.deleteMany({
+      where: {
+        id: { in: candidateListingIds },
+        source: { not: "api" },
+        sourceName: { notIn: ["demo_curated", "starter_catalog"] },
+        boardListings: { none: {} },
+      },
+    });
+    return {
+      purgedBoardListings: removedBoardListings.count,
+      purgedOrphanListings: removedListings.count,
+    };
   });
 }

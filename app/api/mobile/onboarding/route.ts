@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { DEMO_OWNER_EMAIL } from "@/lib/demo-roommate-seed";
 import { createBoardAndReturnId, getBoardPageData } from "@/lib/board-data";
+import { isCommunityRuleError, sharedContentWarning } from "@/lib/content-filter";
 import { requireMobileAppUser } from "@/lib/mobile-auth";
 import { buildMobileBoardPayload } from "@/lib/mobile-payloads";
 import { createOnboardingDraftProfile } from "@/lib/onboarding-flow";
@@ -54,6 +56,12 @@ function normalizedProfile(input: z.infer<typeof profileSchema>, user: { display
 export async function POST(request: Request) {
   try {
     const user = await requireMobileAppUser(request);
+    if (user.email.toLowerCase() === DEMO_OWNER_EMAIL) {
+      return NextResponse.json(
+        { error: "The shared review account is scoped to Demo Board. Sign in with Apple to create your own board." },
+        { status: 403 },
+      );
+    }
     const parsed = requestSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "Invalid onboarding details." }, { status: 400 });
     const profile = normalizedProfile(parsed.data.profile, user);
@@ -90,9 +98,10 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to continue onboarding.";
+    const status = message === "MOBILE_AUTH_REQUIRED" ? 401 : isCommunityRuleError(error) ? 400 : 500;
     return NextResponse.json(
-      { error: message === "MOBILE_AUTH_REQUIRED" ? "Unauthorized" : "Unable to continue onboarding." },
-      { status: message === "MOBILE_AUTH_REQUIRED" ? 401 : 500 },
+      { error: status === 401 ? "Unauthorized" : status === 400 ? sharedContentWarning : "Unable to continue onboarding." },
+      { status },
     );
   }
 }

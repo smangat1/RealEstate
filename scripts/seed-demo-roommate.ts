@@ -5,10 +5,14 @@ config({ path: ".env" });
 
 import {
   assertExpectedDemoBoard,
+  DEMO_BOARD_PROFILE_SEED,
   DEMO_BOARD_TITLE,
+  DEMO_OWNER_DISPLAY_NAME,
+  DEMO_OWNER_EMAIL,
   DEMO_ROOMMATE_DISPLAY_NAME,
   DEMO_ROOMMATE_MESSAGES,
   DEMO_ROOMMATE_USER_ID,
+  DEMO_SAMPLE_LISTINGS,
   demoRoommateRows,
 } from "../lib/demo-roommate-seed";
 import { prisma } from "../lib/prisma";
@@ -16,6 +20,7 @@ import { prisma } from "../lib/prisma";
 const inviteCode = (process.env.DEMO_BOARD_INVITE_CODE ?? "REVIEW2026").trim().toUpperCase();
 const confirmed = process.argv.includes("--confirm");
 const undo = process.argv.includes("--undo");
+const recover = process.argv.includes("--recover");
 
 async function loadDemoBoard() {
   const invitation = await prisma.boardInvitation.findUnique({
@@ -135,11 +140,136 @@ async function seed(boardId: string) {
     });
     if (!profile) await transaction.roommateProfile.create({ data: rows.roommateProfile });
     await transaction.chatMessage.createMany({ data: rows.messages, skipDuplicates: true });
+    for (const sample of DEMO_SAMPLE_LISTINGS) {
+      await transaction.listing.upsert({
+        where: { id: sample.id },
+        create: {
+          id: sample.id,
+          source: "manual",
+          sourceName: "demo_curated",
+          address: sample.address,
+          unit: sample.unit,
+          city: sample.city,
+          neighborhood: sample.neighborhood,
+          price: sample.price,
+          bedrooms: sample.bedrooms,
+          bathrooms: sample.bathrooms,
+          squareFeet: sample.squareFeet,
+          description: sample.description,
+          amenities: JSON.stringify(["Dishwasher", "Elevator"]),
+          fees: JSON.stringify({ brokerFee: null, applicationFee: 20, deposit: sample.price }),
+          images: JSON.stringify([]),
+          status: "saved_only",
+        },
+        update: {},
+      });
+      await transaction.boardListing.upsert({
+        where: { id: sample.boardListingId },
+        create: {
+          id: sample.boardListingId,
+          boardId,
+          listingId: sample.id,
+          userStatus: "interested",
+          workflowStatus: "shortlisted",
+          contentAuthorId: DEMO_ROOMMATE_USER_ID,
+          userNotes: sample.userNotes,
+          aiSummary: sample.description,
+          aiTradeoffAnalysis: "Sample demo listing for shortlist comparison.",
+          aiRedFlags: JSON.stringify([]),
+          questionsToAsk: JSON.stringify([]),
+        },
+        update: { deletedAt: null },
+      });
+    }
+    await transaction.searchProfile.updateMany({
+      where: { boardId },
+      data: DEMO_BOARD_PROFILE_SEED,
+    });
   });
+}
+
+async function ensureDemoBoardBaseline() {
+  const existingInvitation = await prisma.boardInvitation.findUnique({
+    where: { inviteCode },
+    include: { board: { include: { user: true } } },
+  });
+  if (existingInvitation) {
+    return existingInvitation.board;
+  }
+
+  let owner = await prisma.user.findFirst({
+    where: { email: { equals: DEMO_OWNER_EMAIL, mode: "insensitive" } },
+  });
+  if (!owner) {
+    owner = await prisma.user.create({
+      data: {
+        email: DEMO_OWNER_EMAIL,
+        displayName: DEMO_OWNER_DISPLAY_NAME,
+        isDemoAccount: true,
+        workAddress: "Midtown Manhattan, New York",
+      },
+    });
+  } else if (!owner.isDemoAccount) {
+    owner = await prisma.user.update({
+      where: { id: owner.id },
+      data: { isDemoAccount: true },
+    });
+  }
+
+  const board = await prisma.searchBoard.create({
+    data: {
+      userId: owner.id,
+      title: DEMO_BOARD_TITLE,
+      searchProfile: { create: DEMO_BOARD_PROFILE_SEED },
+      members: { create: { userId: owner.id, role: "owner" } },
+      roommates: {
+        create: {
+          linkedUserId: owner.id,
+          name: DEMO_OWNER_DISPLAY_NAME,
+          roleLabel: "workspace owner",
+          budgetMin: 1400,
+          budgetMax: 1800,
+          stretchBudget: 1950,
+          commuteDestination: "Midtown Manhattan, New York",
+          commuteAccess: "transit",
+          preferredCommuteMinutes: 25,
+          maxCommuteMinutes: 40,
+          commutePriority: "high",
+          neighborhoodPriority: "medium",
+          spacePriority: "medium",
+          privacyPriority: "medium",
+          preferredNeighborhoods: JSON.stringify(["Upper West Side", "Chelsea"]),
+          mustHaves: JSON.stringify(["Dishwasher"]),
+          dealbreakers: JSON.stringify([]),
+        },
+      },
+      invitations: {
+        create: {
+          invitedByUserId: owner.id,
+          inviteCode,
+          status: "pending",
+        },
+      },
+    },
+    include: { user: true },
+  });
+  return board;
 }
 
 async function undoSeed(boardId: string) {
   await prisma.$transaction(async (transaction) => {
+    await transaction.boardListing.deleteMany({
+      where: {
+        boardId,
+        id: { in: DEMO_SAMPLE_LISTINGS.map((sample) => sample.boardListingId) },
+      },
+    });
+    await transaction.listing.deleteMany({
+      where: {
+        id: { in: DEMO_SAMPLE_LISTINGS.map((sample) => sample.id) },
+        boardListings: { none: {} },
+      },
+    });
     await transaction.chatMessage.deleteMany({
       where: {
         boardId,
@@ -166,6 +296,18 @@ async function undoSeed(boardId: string) {
 }
 
 async function main() {
+  if (recover) {
+    if (!confirmed) {
+      process.stdout.write("Dry run only for --recover. Re-run with --recover --confirm to restore Demo Board baseline.\n");
+      return;
+    }
+    const ensured = await ensureDemoBoardBaseline();
+    await assertSeedIdentityIsSafe(ensured.id);
+    await seed(ensured.id);
+    process.stdout.write(`Recovered ${DEMO_BOARD_TITLE} (${ensured.id}) and ${DEMO_ROOMMATE_DISPLAY_NAME}.\n`);
+    return;
+  }
+
   const board = await loadDemoBoard();
   await assertSeedIdentityIsSafe(board.id);
   await printPlan(board.id);

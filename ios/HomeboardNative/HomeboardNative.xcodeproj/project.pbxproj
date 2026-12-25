@@ -28,6 +28,7 @@
 		2B0B41E40E5521A48B544A95 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3C193B56530767CD0B8E7D7F /* Assets.xcassets */; };
 		2CFB096A80CAF30432EE29B1 /* AppleAuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE199D733F0E7B4BB625440 /* AppleAuthView.swift */; };
 		358AF2106356FAE938364071 /* homeboard-mark.png in Resources */ = {isa = PBXBuildFile; fileRef = 672F37334EE5BCC5C9714B2A /* homeboard-mark.png */; };
+		38632C92C8CD616EF04297F0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */; };
 		39052E4C828B1A5ED3BFD2F8 /* HomeboardListingIntelligence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB788A13F9F06ED9AE027874 /* HomeboardListingIntelligence.swift */; };
 		39D434A8051644723A6D379F /* HomeboardExtensionSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */; };
 		3B944F23DC6F266974409897 /* HomeboardAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F52927D18A60DB80024121 /* HomeboardAPI.swift */; };
@@ -38,7 +39,9 @@
 		585823C66666510F477E2860 /* HomeboardSharedImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBB068E60C0E3275AC81447 /* HomeboardSharedImportStore.swift */; };
 		5A1BE148C7BC9B09EB658CD2 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 958E86AF374173284BD9D79E /* background.js */; };
 		5B5E5368709897AAC0E90940 /* HomeboardConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6496F9883003DCBA86048476 /* HomeboardConfig.swift */; };
+		5C640E2DD3A96D484868E6E1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */; };
 		5D15921ED94024605A65B077 /* HomeboardExtensionSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */; };
+		5D93F7DD7C02500F14841F8E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */; };
 		5DFEEEFF187B51E92D3ABC89 /* HomeboardListingIntelligence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB788A13F9F06ED9AE027874 /* HomeboardListingIntelligence.swift */; };
 		5E897B89E0B6F36099D889CD /* HomeboardSharedImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBB068E60C0E3275AC81447 /* HomeboardSharedImportStore.swift */; };
 		686CAEBD6BC40E3F6C98457B /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896D608081E5FEB43724C2D5 /* SafariWebExtensionHandler.swift */; };
@@ -62,6 +65,7 @@
 		8D6928B3E220035C109D7683 /* HomeboardModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75ABDEBFAEECD3BDB1DD21E6 /* HomeboardModels.swift */; };
 		8DFFD86620BA89F818C96386 /* FixtureUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6BC158033945502CA476990 /* FixtureUITestCase.swift */; };
 		91DA4A62482097EA943047E6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5ECFD84B81DF02A593DA0F24 /* Assets.xcassets */; };
+		9523039945E69237CF024B40 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */; };
 		98B04B6882F97EF9687DEF67 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A69FCB73F4C2B9E99A5B401A /* AppModel.swift */; };
 		9C15FB220B4D10EE8128852B /* icon-96.png in Resources */ = {isa = PBXBuildFile; fileRef = FE0E3A817E9463914A3BA8C7 /* icon-96.png */; };
 		9EC8B1DEF7F409A954E248C7 /* BoardShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9F3B2B705031CFD24F556D /* BoardShellView.swift */; };
@@ -82,6 +86,7 @@
 		BDD9844EDC35CAD4368FC2AE /* UITestFixtureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07370B84F76D5F648CD6454 /* UITestFixtureTests.swift */; };
 		C0AB8E085FDAE0C1CCF061EA /* HomeboardNativeCoreFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570ABFDFBBCB9AE752A46C4C /* HomeboardNativeCoreFlowUITests.swift */; };
 		C295ED49A4FEF6108F98437F /* icon-512.png in Resources */ = {isa = PBXBuildFile; fileRef = F295596F10F6EAC1A894B424 /* icon-512.png */; };
+		C9AEBCC4132352B5681013C0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */; };
 		CD35B1EC150844ED7C67A13B /* icon-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 97DA211FEEB606D4D4145589 /* icon-128.png */; };
 		D1B9186AB916A6F94EF7B655 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52BC4419FB3FD9C9031892FD /* ShareViewController.swift */; };
 		D21E5051CB5281EB7DD815EA /* CompactShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81DF93C8A044D0A8CE5D80A9 /* CompactShareViewController.swift */; };
@@ -90,7 +95,6 @@
 		D976E3309AD682890ABFA21B /* AdvisorSensitiveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF80F81549A29E98A895992 /* AdvisorSensitiveStore.swift */; };
 		DD73B582465029458AE91A20 /* SharedWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8664666CC74BEDF9C807F6 /* SharedWorkspaceView.swift */; };
 		E43B1F338B6C534146F9BD36 /* HomeboardExtensionSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */; };
-		E5216B5B1E0A8ED493C21B8F /* StripePaymentSheet in Frameworks */ = {isa = PBXBuildFile; productRef = C61EED1E57E992C638024AA8 /* StripePaymentSheet */; };
 		E5ADE81D14E97FFB8B2FAB6D /* SharePreprocessor.js in Resources */ = {isa = PBXBuildFile; fileRef = C90FDA3407D91D48F3D10DF5 /* SharePreprocessor.js */; };
 		E9915A425D456A69BAC8FEBF /* AdvisorDraftGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7BEDA8E6D21D58CEC574EA /* AdvisorDraftGenerator.swift */; };
 		F0E38EF838CE4A52F313FD07 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 4E61E97384A9AFC7C18F3E63 /* manifest.json */; };
@@ -207,6 +211,7 @@
 		77B82ACD13CBDFA2AD002D44 /* icon-48.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-48.png"; sourceTree = "<group>"; };
 		7DE199D733F0E7B4BB625440 /* AppleAuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthView.swift; sourceTree = "<group>"; };
 		7FCF73F4F2AF7DB995DD6E0F /* icon-256.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-256.png"; sourceTree = "<group>"; };
+		7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		81DF93C8A044D0A8CE5D80A9 /* CompactShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactShareViewController.swift; sourceTree = "<group>"; };
 		896D608081E5FEB43724C2D5 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
 		89B9D8794AE9C993BA4FABA1 /* HomeboardShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HomeboardShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -238,17 +243,6 @@
 		F295596F10F6EAC1A894B424 /* icon-512.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-512.png"; sourceTree = "<group>"; };
 		FE0E3A817E9463914A3BA8C7 /* icon-96.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-96.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		576F7DD9CE4C2FA4B822C5BE /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				E5216B5B1E0A8ED493C21B8F /* StripePaymentSheet in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0153C76EE17D084594B4F24E /* Resources */ = {
@@ -292,6 +286,7 @@
 				0153C76EE17D084594B4F24E /* Resources */,
 				B20937C6F382874211E8AF9D /* Shared */,
 				BA032B7B519E0D7AF0FB895D /* SharedBrand */,
+				B72D6FCF4F8C5E2E513894D9 /* SharedPrivacy */,
 				E737DAD798A5614F5691E315 /* Sources */,
 				B4EBDCF9F5C9DA446E68381F /* Products */,
 			);
@@ -332,6 +327,14 @@
 			);
 			name = Resources;
 			path = HomeboardNative/Resources;
+			sourceTree = "<group>";
+		};
+		B72D6FCF4F8C5E2E513894D9 /* SharedPrivacy */ = {
+			isa = PBXGroup;
+			children = (
+				7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */,
+			);
+			path = SharedPrivacy;
 			sourceTree = "<group>";
 		};
 		BA032B7B519E0D7AF0FB895D /* SharedBrand */ = {
@@ -523,7 +526,6 @@
 			buildPhases = (
 				B7512B1F7EE85DFD894AA67E /* Sources */,
 				403384A673FE13C255C61089 /* Resources */,
-				576F7DD9CE4C2FA4B822C5BE /* Frameworks */,
 				046C94C336501011012AA13D /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -535,7 +537,6 @@
 			);
 			name = HomeboardNative;
 			packageProductDependencies = (
-				C61EED1E57E992C638024AA8 /* StripePaymentSheet */,
 			);
 			productName = HomeboardNative;
 			productReference = D2CF740AFC2099E6B35681BD /* HomeboardNative.app */;
@@ -630,9 +631,6 @@
 			);
 			mainGroup = A57FD7D580497D69506B66AB;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				6B3222FA0F2EC5ED8A53D228 /* XCRemoteSwiftPackageReference "stripe-ios" */,
-			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B4EBDCF9F5C9DA446E68381F /* Products */;
 			projectDirPath = "";
@@ -655,6 +653,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5C640E2DD3A96D484868E6E1 /* PrivacyInfo.xcprivacy in Resources */,
 				AC4B34D5EFF2EDD5917D87FC /* SharePreprocessor.js in Resources */,
 				358AF2106356FAE938364071 /* homeboard-mark.png in Resources */,
 			);
@@ -674,6 +673,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2B0B41E40E5521A48B544A95 /* Assets.xcassets in Resources */,
+				9523039945E69237CF024B40 /* PrivacyInfo.xcprivacy in Resources */,
 				A26416FBC11601A983FE0654 /* homeboard-mark.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -682,6 +682,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5D93F7DD7C02500F14841F8E /* PrivacyInfo.xcprivacy in Resources */,
 				E5ADE81D14E97FFB8B2FAB6D /* SharePreprocessor.js in Resources */,
 				0AE54DFADC7B225F37F77150 /* homeboard-mark.png in Resources */,
 			);
@@ -691,6 +692,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C9AEBCC4132352B5681013C0 /* PrivacyInfo.xcprivacy in Resources */,
 				B5B500245ED71175ED5AD84C /* background.js in Resources */,
 				AD2DAE3F54FDC6E12EC53216 /* content.js in Resources */,
 				CD35B1EC150844ED7C67A13B /* icon-128.png in Resources */,
@@ -707,6 +709,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				38632C92C8CD616EF04297F0 /* PrivacyInfo.xcprivacy in Resources */,
 				5A1BE148C7BC9B09EB658CD2 /* background.js in Resources */,
 				F5EEA5FB9B27310924110C71 /* content.js in Resources */,
 				4016D884D6889D6B4129E40A /* icon-128.png in Resources */,
@@ -1070,7 +1073,6 @@
 				HOMEBOARD_APP_COMMIT = local;
 				HOMEBOARD_BUILD_CHANNEL = production;
 				HOMEBOARD_PUBLIC_WEB_URL = "https://joinhomeboard.com";
-				HOMEBOARD_STRIPE_PUBLISHABLE_KEY = "";
 				INFOPLIST_FILE = HomeboardNative/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1233,7 +1235,6 @@
 				HOMEBOARD_APP_COMMIT = local;
 				HOMEBOARD_BUILD_CHANNEL = production;
 				HOMEBOARD_PUBLIC_WEB_URL = "https://real-estate-samyanmangat-6662s-projects.vercel.app";
-				HOMEBOARD_STRIPE_PUBLISHABLE_KEY = "";
 				INFOPLIST_FILE = HomeboardNative/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1486,25 +1487,6 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		6B3222FA0F2EC5ED8A53D228 /* XCRemoteSwiftPackageReference "stripe-ios" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/stripe/stripe-ios";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 24.0.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		C61EED1E57E992C638024AA8 /* StripePaymentSheet */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 6B3222FA0F2EC5ED8A53D228 /* XCRemoteSwiftPackageReference "stripe-ios" */;
-			productName = StripePaymentSheet;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8CD380EF1611310C99AA1F8A /* Project object */;
 }

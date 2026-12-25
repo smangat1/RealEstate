@@ -9,6 +9,7 @@ import {
   updateBoardListingStatus,
   updateBoardListingWorkflow,
 } from "@/lib/board-data";
+import { isCommunityRuleError, sharedContentWarning } from "@/lib/content-filter";
 import { requireMobileAppUser } from "@/lib/mobile-auth";
 import { buildMobileBoardPayload } from "@/lib/mobile-payloads";
 import { isSafeHttpUrl } from "@/lib/input-safety";
@@ -66,19 +67,27 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       await updateBoardListingWorkflow(listingId, parsed.data.workflowStatus, user.displayName);
     }
     if (Object.keys(parsed.data).some((key) => !["status", "workflowStatus", "restore"].includes(key))) {
-      await updateBoardListingDetails(listingId, parsed.data);
+      await updateBoardListingDetails(listingId, user.id, parsed.data);
     }
     const next = await getBoardPageData(id, user.id);
     if (!next) return NextResponse.json({ error: "Board not found." }, { status: 404 });
     return payload(next);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to update listing.";
-    const status = message === "MOBILE_AUTH_REQUIRED" ? 401 : message === "LISTING_NOT_FOUND" ? 404 : 500;
+    const status = message === "MOBILE_AUTH_REQUIRED"
+      ? 401
+      : message === "LISTING_NOT_FOUND"
+        ? 404
+        : isCommunityRuleError(error)
+          ? 400
+          : 500;
     const publicMessage = message === "LISTING_NOT_FOUND"
       ? "Listing not found."
       : message === "MOBILE_AUTH_REQUIRED"
         ? "Unauthorized"
-        : "Unable to update listing.";
+        : isCommunityRuleError(error)
+          ? sharedContentWarning
+          : "Unable to update listing.";
     return NextResponse.json({ error: publicMessage }, { status });
   }
 }

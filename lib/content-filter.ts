@@ -78,3 +78,16 @@ export function checkObjectionableText(text: string): ObjectionableTextResult {
   return { isObjectionable: false, category: null };
 }
 
+
+export const sharedContentWarning = "Please revise this text to follow the community rules.";
+
+export function isCommunityRuleError(error: unknown) {
+  return error instanceof Error
+    && (error.message === sharedContentWarning || error.message.includes("community rules"));
+}
+
+export function assertCommunityText(...fields: Array<string | null | undefined>) {
+  if (fields.some((text) => text && checkObjectionableText(text).isObjectionable)) {
+    throw new Error(sharedContentWarning);
+  }
+}

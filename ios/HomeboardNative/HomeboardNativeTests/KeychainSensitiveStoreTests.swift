@@ -107,6 +107,9 @@ final class KeychainSensitiveStoreTests: XCTestCase {
       advisorSensitiveStore: AdvisorSensitiveStore(client: workingKeychain)
     )
     workingModel.migrateLegacyAdvisorSensitiveProfileIfNeeded(for: "migration-user")
+    XCTAssertGreaterThan(workingKeychain.writeCount, 0)
+    XCTAssertEqual(workingModel.board.title, "New homeboard")
+    XCTAssertNil(workingModel.board.id)
     let migrated = AdvisorSensitiveStore(client: workingKeychain).load(
       userId: "migration-user",
       boardId: "draft-new homeboard"
@@ -202,7 +205,8 @@ final class KeychainSensitiveStoreTests: XCTestCase {
         defaults: UserDefaults(suiteName: "sensitive-memory-\(UUID().uuidString)")!,
         key: "memory"
       ),
-      advisorSensitiveStore: store
+      advisorSensitiveStore: store,
+      advisorEnabled: true
     )
     model.authSession = NativeAuthSession(
       accessToken: "token-a", refreshToken: "refresh-a", userId: "user-a",

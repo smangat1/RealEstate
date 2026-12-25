@@ -53,25 +53,34 @@ export default function PrivacyPage() {
                 work addresses.
               </p>
               <p>
-                <strong>Listing photos:</strong> Photos you upload for listings
-                are stored in private cloud storage and optimized for the app.
+                <strong>Listing photos:</strong> Photos you upload directly for
+                listings are stored in private cloud storage and optimized for
+                the app. Homeboard does not import third-party listing photos or
+                agent contact information from external rental websites.
               </p>
               <p>
                 <strong>Shared expenses:</strong> House-hunting costs you log on
                 a board (such as application fees, deposits, or moving
-                expenses) to calculate roommate split balances.
+                expenses) to calculate roommate split balances. Balances are
+                informational only; no payment or fund transfer occurs.
+              </p>
+              <p>
+                <strong>Moderation and safety reports:</strong> If you report a
+                message, listing, photo, expense, or member, we store a snapshot
+                of the reported item, the reason, and any details you submit so
+                our team can review abuse.
               </p>
               <p>
                 <strong>Device tokens and pairings:</strong> Apple Push
                 Notification service (APNs) device tokens and time zones (if you
                 enable notifications), and cryptographic pairing codes if you
-                connect a Mac or browser companion.
+                connect a Mac or browser companion. Push alerts do not include
+                private chat message text.
               </p>
               <p>
-                <strong>Payment contribution records:</strong> If you fund a
-                shared subscription via Stripe, we store the Stripe payment
-                identifier and contribution amount. We never see or store your
-                payment card or bank numbers.
+                <strong>Payment status:</strong> Payment funding and Stripe
+                wallet contributions are disabled on iPhone in this release. No
+                in-app purchases, payment cards, or bank numbers are collected.
               </p>
               <p>
                 <strong>First-party operational activity:</strong> Essential
@@ -92,8 +101,12 @@ export default function PrivacyPage() {
                 iOS Keychain. They are not stored on our application servers.
               </p>
               <p>
-                <strong>Local commute routing:</strong> Travel times and commute
-                routes are calculated on your device using Apple MapKit.
+                <strong>Commute routing and address search:</strong> Address
+                autocomplete and travel-time routing on iPhone use Apple MapKit,
+                which sends your entered search query and route origin or
+                destination to Apple&apos;s Maps service over encrypted
+                connections. Entering a neighborhood instead of a street address
+                or skipping commute matching is always optional.
               </p>
             </div>
           </article>
@@ -148,21 +161,25 @@ export default function PrivacyPage() {
               </p>
               <p>
                 <strong>Apple:</strong> Sign in with Apple (authentication),
-                Apple MapKit (commute calculations and map data), and Apple
-                Push Notification service (delivering push alerts).
+                Apple MapKit (address search and commute routing), and Apple
+                Push Notification service (delivering push alerts without
+                private chat text).
               </p>
               <p>
-                <strong>Stripe:</strong> Payment processing for board wallet
-                funding and shared subscriptions.
-              </p>
-              <p>
-                <strong>Sentry:</strong> Error tracking, crash reporting, and
-                diagnostic trace ingestion. Sentry requests automatically
+                <strong>Sentry:</strong> Error tracking, optional opt-in crash
+                diagnostics, and trace ingestion. Sentry requests automatically
                 scrub personal data, tokens, and query strings.
               </p>
               <p>
-                <strong>RentCast:</strong> Rental listing data provider used for
-                public catalog comparison data.
+                <strong>RentCast:</strong> Stored rental listing catalog data
+                used for map and inventory comparison where available.
+              </p>
+              <p>
+                <strong>Equivalent safeguards:</strong> All infrastructure and
+                service providers process data solely on Homeboard&apos;s
+                instructions and maintain confidentiality and security
+                safeguards equivalent to this policy. None receive your data for
+                advertising or tracking.
               </p>
             </div>
           </article>
@@ -192,26 +209,37 @@ export default function PrivacyPage() {
                 addresses, and web links.
               </p>
               <p>
-                Diagnostic crash and performance traces (such as MetricKit logs)
-                may be sent to Sentry to help us fix crashes.
+                Diagnostic crash and performance traces (MetricKit logs) are
+                strictly opt-in via Settings (&ldquo;Share crash
+                diagnostics&rdquo;). You can withdraw consent at any time by
+                turning off that toggle, which immediately stops collection and
+                clears any queued reports.
               </p>
             </div>
           </article>
 
           <article>
-            <h2>Deleting your data</h2>
+            <h2>Retention and deleting your data</h2>
             <div style={sectionBodyStyle}>
               <p>
-                You can delete your account at any time directly in app
-                settings.
+                We keep account, board, message, and uploaded photo data while
+                your account remains active. You can delete your account at any
+                time directly in app settings or during onboarding before a
+                board exists.
               </p>
               <p>
                 Account deletion removes your user profile, authentication
-                credentials, uploaded photos, chat messages, and owned boards.
+                credentials, uploaded photos, chat messages, and owned boards,
+                and requests Sign in with Apple token revocation where
+                available (with automated retries if cleanup is temporarily
+                pending).
               </p>
               <p>
-                Deleted listings on a board remain in a recently-deleted view
-                for a short recovery window before permanent removal.
+                Deleted listings on an active board remain in Recently Deleted
+                for 7 days so roommates can recover mistakes, after which they
+                are permanently purged. Moderation report snapshots submitted
+                about third-party content may be retained with user identifiers
+                unlinked as needed for safety and abuse prevention.
               </p>
             </div>
           </article>
