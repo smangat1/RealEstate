@@ -243,10 +243,9 @@ private final class HomeboardMacConnectionModel: ObservableObject {
   }
 
   func openSetupGuide() {
-    guard let url = URL(
-      string: "https://real-estate-samyanmangat-6662s-projects.vercel.app/safari"
-    ) else { return }
-    NSWorkspace.shared.open(url)
+    let baseURL = (try? HomeboardExtensionSyncClient.backendBaseURL())
+      ?? URL(string: "https://joinhomeboard.com")!
+    NSWorkspace.shared.open(baseURL.appending(path: "mac"))
   }
 
   private var safariExtensionIdentifier: String {

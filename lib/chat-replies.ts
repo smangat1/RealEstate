@@ -2,13 +2,6 @@ export type ChatReplyTarget = {
   id: string;
   boardId: string;
   role: string;
-  hasAdvisorPayload: boolean;
-};
-
-export type ChatReplyRouting = {
-  isAdvisorRequest: boolean;
-  isImplicitAdvisorRequest: boolean;
-  engineCommand: string;
 };
 
 export class InvalidChatReplyTargetError extends Error {
@@ -28,19 +21,6 @@ export function validateChatReplyTarget(
     throw new InvalidChatReplyTargetError();
   }
   return target;
-}
-
-export function routeChatReply(content: string, target: ChatReplyTarget | null): ChatReplyRouting {
-  const trimmed = content.trim();
-  const explicitAdvisor = /^@advisor\b/i.test(trimmed);
-  const implicitAdvisor = !explicitAdvisor
-    && target?.role === "assistant"
-    && target.hasAdvisorPayload;
-  return {
-    isAdvisorRequest: explicitAdvisor || implicitAdvisor,
-    isImplicitAdvisorRequest: implicitAdvisor,
-    engineCommand: implicitAdvisor ? `@advisor ${trimmed}` : trimmed,
-  };
 }
 
 type ReplyRow = { messageId: string; replyToMessageId: string };

@@ -123,10 +123,7 @@ test("account deletion revokes only Apple identities and never blocks deletion o
 });
 
 test("native deletion requests a fresh no-scope code and skips the review session", () => {
-  const appModel = readFileSync(
-    "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift",
-    "utf8",
-  );
+  const appModel = ["ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift"].map((p) => readFileSync(p, "utf8")).join("\n");
   const api = readFileSync(
     "ios/HomeboardNative/HomeboardNative/Sources/HomeboardAPI.swift",
     "utf8",

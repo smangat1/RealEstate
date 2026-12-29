@@ -1,15 +1,23 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { isValidAdvisorTimeZone, nextAdvisorDigestAt } from "@/lib/advisor-notification-diet";
 import { requireMobileAppUser } from "@/lib/mobile-auth";
 import { sendOperationalAlert } from "@/lib/monitoring";
 import { prisma } from "@/lib/prisma";
 
+function isValidTimeZone(value: string) {
+  try {
+    Intl.DateTimeFormat("en-US", { timeZone: value }).format(new Date());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const schema = z.object({
   token: z.string().regex(/^[a-fA-F0-9]{32,256}$/),
   environment: z.enum(["development", "production"]).default("development"),
-  timeZone: z.string().trim().min(1).max(100).refine(isValidAdvisorTimeZone).optional(),
+  timeZone: z.string().trim().min(1).max(100).refine(isValidTimeZone).optional(),
 });
 
 export async function POST(request: Request) {
@@ -33,25 +41,6 @@ export async function POST(request: Request) {
         lastSeenAt: now,
       },
     });
-    if (parsed.data.timeZone) {
-      const fallbackPreferences = await prisma.boardNotificationPreference.findMany({
-        where: { userId: user.id, timeZoneSource: "fallback" },
-        select: { id: true, digestHourLocal: true },
-      });
-      await Promise.all(fallbackPreferences.map((preference) =>
-        prisma.boardNotificationPreference.update({
-          where: { id: preference.id },
-          data: {
-            timeZone: parsed.data.timeZone,
-            timeZoneSource: "device",
-            nextDigestAt: nextAdvisorDigestAt(
-              now,
-              parsed.data.timeZone!,
-              preference.digestHourLocal,
-            ) ?? undefined,
-          },
-        })));
-    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     await sendOperationalAlert(error, { area: "mobile_api", operation: "register_push_device", requestId: request.headers.get("x-homeboard-request-id") });

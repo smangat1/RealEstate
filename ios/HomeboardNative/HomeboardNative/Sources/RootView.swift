@@ -163,9 +163,7 @@ private struct PostAuthNotificationPrompt: View {
             .font(.title3.weight(.bold))
             .foregroundStyle(HomeboardPalette.primaryText)
 
-          Text(HomeboardConfig.advisorEnabled
-            ? "Turn on notifications for roommate messages, one daily Advisor digest, and genuinely urgent listing or safety alerts."
-            : "Turn on notifications for roommate messages and genuinely urgent listing or safety alerts.")
+          Text("Turn on notifications for roommate messages and genuinely urgent listing or safety alerts.")
             .font(.subheadline)
             .foregroundStyle(HomeboardPalette.secondaryText)
             .fixedSize(horizontal: false, vertical: true)

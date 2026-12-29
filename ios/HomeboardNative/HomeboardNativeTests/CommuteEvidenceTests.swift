@@ -336,7 +336,7 @@ final class CommuteEvidenceTests: XCTestCase {
     XCTAssertEqual(secondAccountCount, 1)
   }
 
-  func testAdvisorRankingParsesOnlyManualDurationsAndNativeTakesPriority() {
+  func testRankingParsesOnlyManualDurationsAndNativeTakesPriority() {
     var profile = RentalProfile()
     profile.minCommuteMinutes = "20"
     profile.maxCommuteMinutes = "45"
@@ -344,16 +344,16 @@ final class CommuteEvidenceTests: XCTestCase {
     let manual = listing(commuteLine: "38 min to Midtown")
 
     XCTAssertEqual(
-      AdvisorListingRanker.score(streetNumber, profile: profile),
-      AdvisorListingRanker.score(streetNumber, profile: profile, commuteScore: 40)
+      ListingRanker.score(streetNumber, profile: profile),
+      ListingRanker.score(streetNumber, profile: profile, commuteScore: 40)
     )
     XCTAssertEqual(
-      AdvisorListingRanker.score(manual, profile: profile),
-      AdvisorListingRanker.score(manual, profile: profile, commuteScore: 100) + 0
+      ListingRanker.score(manual, profile: profile),
+      ListingRanker.score(manual, profile: profile, commuteScore: 100) + 0
     )
     XCTAssertEqual(
-      AdvisorListingRanker.score(manual, profile: profile, commuteScore: 40),
-      AdvisorListingRanker.score(streetNumber, profile: profile)
+      ListingRanker.score(manual, profile: profile, commuteScore: 40),
+      ListingRanker.score(streetNumber, profile: profile)
     )
   }
 

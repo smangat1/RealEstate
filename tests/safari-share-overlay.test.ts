@@ -75,21 +75,9 @@ const sharedImportStoreSource = readFileSync(
   "utf8",
 );
 
-const sharedWorkspaceSource = readFileSync(
-  resolve(
-    process.cwd(),
-    "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift",
-  ),
-  "utf8",
-);
+const sharedWorkspaceSource = ["ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapComponents.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedListingDetailView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedGroupAndChatView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedSettingsAndSafetyView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift"].map((p) => readFileSync(resolve(process.cwd(), p), "utf8")).join("\n");
 
-const appModelSource = readFileSync(
-  resolve(
-    process.cwd(),
-    "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift",
-  ),
-  "utf8",
-);
+const appModelSource = ["ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift"].map((p) => readFileSync(resolve(process.cwd(), p), "utf8")).join("\n");
 
 const safariHandlerSource = readFileSync(
   resolve(
@@ -123,10 +111,7 @@ const mobileListingRouteSource = readFileSync(
   "utf8",
 );
 
-const boardDataSource = readFileSync(
-  resolve(process.cwd(), "lib/board-data.ts"),
-  "utf8",
-);
+const boardDataSource = ["lib/board-mappers.ts", "lib/board-scoring.ts", "lib/board-members.ts", "lib/board-listings.ts", "lib/board-data.ts"].map((p) => readFileSync(resolve(process.cwd(), p), "utf8")).join("\n");
 
 const xcodeProjectSpec = readFileSync(
   resolve(process.cwd(), "ios/HomeboardNative/project.yml"),
@@ -618,7 +603,7 @@ test("extension sync returns a small acknowledgment and parallelizes post-save w
   assert.match(mobileListingRouteSource, /NextResponse\.json\(\{ saved: true, board: \{ id \} \}\)/);
   const listingSave = boardDataSource.slice(
     boardDataSource.indexOf("export async function addListingToBoard"),
-    boardDataSource.indexOf("export async function createBoardInvitation"),
+    boardDataSource.indexOf("export async function updateBoardListingStatus"),
   );
   assert.match(listingSave, /await Promise\.all\(\[/);
   assert.match(listingSave, /submitSource\(\)/);

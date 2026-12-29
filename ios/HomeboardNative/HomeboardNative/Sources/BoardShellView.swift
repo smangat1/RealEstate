@@ -13,17 +13,6 @@ struct BoardShellView: View {
         authenticatedBoard
       }
     }
-    .overlay(alignment: .top) {
-      if appModel.isAdvisorFeatureEnabled,
-         let confirmation = appModel.advisorConfirmation {
-        AdvisorConfirmationBanner(message: confirmation.message)
-          .padding(.horizontal, 16)
-          .padding(.top, 10)
-          .transition(.move(edge: .top).combined(with: .opacity))
-          .zIndex(20)
-      }
-    }
-    .animation(.easeInOut(duration: 0.2), value: appModel.advisorConfirmation)
     .background(HomeboardPalette.background)
     .onAppear {
       guard !appModel.isGuestPreview else { return }
@@ -887,7 +876,7 @@ private struct CompareWorkspaceView: View {
   }
 
   private func score(for listing: ListingPreview) -> Int {
-    AdvisorListingRanker.score(
+    ListingRanker.score(
       listing,
       profile: appModel.profile,
       commuteScore: commuteEvidence(for: listing)?.score
@@ -1009,12 +998,6 @@ private struct ConversationView: View {
             .padding(18)
             .homeboardPanel()
           } else {
-            #if DEBUG
-            if appModel.isAdvisorFeatureEnabled {
-              AdvisorWalletPanel()
-            }
-            #endif
-
             ForEach(appModel.visibleBoardMessages) { message in
               boardMessageBubble(message)
                 .id(message.id)
@@ -1111,40 +1094,25 @@ private struct ConversationView: View {
       }
       .toolbar(.hidden, for: .navigationBar)
     }
-    .sheet(item: Binding(
-      get: {
-        appModel.isAdvisorFeatureEnabled ? appModel.pendingPreferenceProposal : nil
-      },
-      set: { appModel.pendingPreferenceProposal = $0 }
-    )) { proposal in
-      AdvisorPreferenceProposalView(proposal: proposal)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(HomeboardPalette.background)
-    }
   }
 
   @ViewBuilder
   private func boardMessageBubble(_ message: BoardMessage) -> some View {
     HStack {
       if message.role == "assistant" || message.role == "system" {
-        if appModel.isAdvisorFeatureEnabled && ChatReplySendPolicy.isAdvisorCard(message) {
-          AdvisorCardView(message: message)
-        } else {
-          VStack(alignment: .leading, spacing: 8) {
-            Text((message.authorName?.isEmpty == false ? message.authorName! : "System").uppercased())
-              .font(.caption.weight(.bold))
-              .tracking(2)
-              .foregroundStyle(HomeboardPalette.accent)
+        VStack(alignment: .leading, spacing: 8) {
+          Text((message.authorName?.isEmpty == false ? message.authorName! : "System").uppercased())
+            .font(.caption.weight(.bold))
+            .tracking(2)
+            .foregroundStyle(HomeboardPalette.accent)
 
-            Text(message.content)
-              .font(.body)
-              .foregroundStyle(HomeboardPalette.primaryText)
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          .padding(18)
-          .homeboardPanel(cornerRadius: 24)
+          Text(message.content)
+            .font(.body)
+            .foregroundStyle(HomeboardPalette.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(18)
+        .homeboardPanel(cornerRadius: 24)
 
         Spacer(minLength: 42)
       } else {

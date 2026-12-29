@@ -5,7 +5,6 @@ import { getProfileCompletion } from "@/lib/rental-logic";
 import { allocateRentFairly } from "@/lib/group-affordability";
 import { pendingBoardQuestions } from "@/lib/board-decisions";
 import { calculateListingMonthlyCost, findScamPriceWarnings } from "@/lib/listing-cost";
-import { selectRequiredAdvisorMembers } from "@/lib/advisor-availability";
 
 export type MobileMemberCardPayload = {
   id: string;
@@ -163,7 +162,6 @@ export type MobileBoardPayload = {
     content: string;
     createdAt: string;
     replyToMessageId?: string | null;
-    advisorPayload?: unknown | null;
   }[];
   openQuestions: string[];
   members: MobileMemberCardPayload[];
@@ -543,11 +541,8 @@ export function buildMobileBoardPayload(data: BoardPageData): MobileBoardPayload
     (roommate) => roommate.roleLabel !== "commute point",
   );
   const decisionMemberIds = new Set(data.members.map((member) => member.userId));
-  const requiredMembers = selectRequiredAdvisorMembers(
-    data.members,
-    data.memberAvailabilityByUserId,
-  );
-  const requiredMemberIds = new Set(requiredMembers.map((member) => member.userId));
+  const requiredMembers = data.members;
+  const requiredMemberIds = decisionMemberIds;
   const decisionRequiredCount = requiredMembers.length;
 
   const ranked = data.boardListings
@@ -674,7 +669,6 @@ export function buildMobileBoardPayload(data: BoardPageData): MobileBoardPayload
       content: message.content,
       createdAt: message.createdAt,
       replyToMessageId: message.replyToMessageId ?? null,
-      advisorPayload: message.advisorPayload ?? null,
     })),
     // Suggestions belong in guidance, not in the group's actionable questions.
     openQuestions: data.pendingDecisionQuestions ?? pendingBoardQuestions(data.activity),

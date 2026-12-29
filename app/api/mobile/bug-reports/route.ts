@@ -21,7 +21,6 @@ const schema = z.object({
   apiOriginSource: z.string().trim().min(1).max(80).default("unavailable"),
   apiVersion: z.string().trim().min(1).max(40).default("unavailable"),
   apiCommit: z.string().trim().min(1).max(40).default("unavailable"),
-  apiAdvisorDraftAcceptanceReady: z.boolean().nullable().default(null),
   apiVersionError: z.string().trim().max(500).nullable().default(null),
   deviceKind: z.string().trim().min(1).max(40),
   osVersion: z.string().trim().min(1).max(80),
@@ -88,7 +87,6 @@ export async function POST(request: Request) {
       apiOriginSource: parsed.data.apiOriginSource,
       apiVersion: parsed.data.apiVersion,
       apiCommit: parsed.data.apiCommit,
-      apiAdvisorDraftAcceptanceReady: parsed.data.apiAdvisorDraftAcceptanceReady,
       apiVersionError: parsed.data.apiVersionError,
       deviceKind: parsed.data.deviceKind,
       osVersion: parsed.data.osVersion,
@@ -118,7 +116,6 @@ export async function POST(request: Request) {
         api_origin_source: parsed.data.apiOriginSource,
         api_version: parsed.data.apiVersion,
         api_commit: parsed.data.apiCommit,
-        api_advisor_draft_acceptance_ready: parsed.data.apiAdvisorDraftAcceptanceReady,
         api_version_error: parsed.data.apiVersionError,
       });
       Sentry.captureFeedback({

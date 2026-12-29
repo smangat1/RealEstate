@@ -4,7 +4,14 @@ import { resolve } from "node:path";
 import test from "node:test";
 
 const root = process.cwd();
-const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+const read = (path: string) => {
+  const group: Record<string, string[]> = {
+    "lib/board-data.ts": ['lib/board-mappers.ts', 'lib/board-scoring.ts', 'lib/board-members.ts', 'lib/board-listings.ts', 'lib/board-data.ts'],
+    "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift": ['ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift'],
+    "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift": ['ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapComponents.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedListingDetailView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedGroupAndChatView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedSettingsAndSafetyView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift'],
+  };
+  return (group[path] ?? [path]).map((p) => readFileSync(resolve(root, p), "utf8")).join("\n");
+};
 
 test("web and server failures are connected to privacy-safe Sentry monitoring", () => {
   const packageJson = read("package.json");
@@ -32,7 +39,6 @@ test("web and server failures are connected to privacy-safe Sentry monitoring", 
   assert.match(healthWorkflow, /body\.ok===false/);
   assert.match(healthRoute, /const betaReady = ok/);
   assert.match(healthRoute, /runtime\.boardChatPushConfigured/);
-  assert.match(healthRoute, /runtime\.advisorAutomationConfigured/);
 });
 
 test("native crash and hang diagnostics are retained until authenticated upload", () => {
@@ -108,20 +114,16 @@ test("settings sends authenticated bug reports and returns a tracking receipt", 
   assert.match(route, /sanitizeDiagnosticTrace/);
   assert.match(route, /scope\.addAttachment/);
   assert.match(route, /scope\.setContext\("homeboard_build"/);
-  assert.match(route, /apiAdvisorDraftAcceptanceReady: parsed\.data\.apiAdvisorDraftAcceptanceReady/);
   assert.match(route, /share-diagnostics\.txt/);
   assert.match(route, /trackEvent\("bug_report_submitted"/);
   assert.match(analytics, /"bug_report_submitted"/);
 });
 
-test("push delivery supports board chat and deduplicated proactive Advisor events", () => {
+test("push delivery supports board chat notifications cleanly", () => {
   const apns = read("lib/apns.ts");
   const apnsToken = read("lib/apns-token.ts");
   const messages = read("app/api/mobile/boards/[id]/messages/route.ts");
   const updates = read("app/api/mobile/boards/[id]/updates/route.ts");
-  const proactive = read("lib/advisor-proactive.ts");
-  const advisorNotifications = read("lib/advisor-notifications.ts");
-  const notificationSettings = read("app/api/mobile/boards/[id]/notification-settings/route.ts");
   const rootView = read("ios/HomeboardNative/HomeboardNative/Sources/RootView.swift");
   const nativeApp = read("ios/HomeboardNative/HomeboardNative/Sources/HomeboardNativeApp.swift");
 
@@ -129,19 +131,12 @@ test("push delivery supports board chat and deduplicated proactive Advisor event
   assert.match(apns, /api\.sandbox\.push\.apple\.com/);
   assert.match(apnsToken, /ES256/);
   assert.match(apns, /export async function notifyBoardMembers/);
-  assert.match(apns, /"advisor_follow_up"/);
   assert.match(apns, /"listing_change"/);
-  assert.match(apns, /"negotiation_comp"/);
   assert.match(apns, /excludeUserIds/);
   assert.match(apns, /apns-collapse-id/);
   assert.match(messages, /notifyBoardChat/);
   assert.match(updates, /action: z\.literal\("update"\)[\s\S]*notifyBoardChat/);
-  assert.match(proactive, /advisorNotificationEvent\.create/);
-  assert.match(advisorNotifications, /notifyBoardMembers/);
-  assert.match(advisorNotifications, /flushDueAdvisorDigests/);
-  assert.match(notificationSettings, /nonCriticalPushEnabled/);
-  assert.match(notificationSettings, /digestHourLocal/);
-  assert.match(rootView, /one daily Advisor digest/);
+  assert.match(rootView, /roommate messages and genuinely urgent listing or safety alerts/);
   assert.match(nativeApp, /homeboardOpenBoardChat/);
   assert.match(nativeApp, /willPresent notification/);
   assert.match(nativeApp, /boardNotificationTypes/);

@@ -9,7 +9,7 @@ const native = (path: string) => readFileSync(
   "utf8",
 );
 
-const appModel = native("HomeboardNative/Sources/AppModel.swift");
+const appModel = ["ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift"].map((p) => readFileSync(p, "utf8")).join("\n");
 const welcome = native("HomeboardNative/Sources/WelcomeView.swift");
 const iphoneInfo = native("HomeboardNative/Info.plist");
 const macInfo = native("HomeboardMac/Info.plist");
@@ -20,7 +20,7 @@ test("signed-out launches and sign-outs open the welcome flow without a preview 
     appModel.indexOf("func bootstrap"),
   );
   const clearedSession = appModel.slice(
-    appModel.indexOf("private func clearSessionState"),
+    appModel.indexOf("func clearSessionState"),
     appModel.indexOf("func markLegacyProjectIgnored"),
   );
 

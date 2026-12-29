@@ -14,6 +14,11 @@ targets:
     sources:
       - path: HomeboardNative/Sources/HomeboardNativeApp.swift
       - path: HomeboardNative/Sources/AppModel.swift
+      - path: HomeboardNative/Sources/AppModel+AuthAndSession.swift
+      - path: HomeboardNative/Sources/AppModel+Onboarding.swift
+      - path: HomeboardNative/Sources/AppModel+BoardAndListings.swift
+      - path: HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift
+      - path: HomeboardNative/Sources/AppModel+PersistenceAndSync.swift
       - path: HomeboardNative/Sources/HomeboardCommuteService.swift
       - path: HomeboardNative/Sources/HomeboardModels.swift
       - path: HomeboardNative/Sources/HomeboardConfig.swift
@@ -32,15 +37,15 @@ targets:
       - path: HomeboardNative/Sources/MacDevicePairingView.swift
       - path: HomeboardNative/Sources/BoardShellView.swift
       - path: HomeboardNative/Sources/SharedWorkspaceView.swift
+      - path: HomeboardNative/Sources/SharedSearchMapView.swift
+      - path: HomeboardNative/Sources/SharedSearchMapComponents.swift
+      - path: HomeboardNative/Sources/SharedListingDetailView.swift
+      - path: HomeboardNative/Sources/SharedGroupAndChatView.swift
+      - path: HomeboardNative/Sources/SharedSettingsAndSafetyView.swift
       - path: HomeboardNative/Sources/FinanceWorkspaceView.swift
       - path: HomeboardNative/Sources/HomeboardActiveOffer.swift
       - path: HomeboardNative/Sources/MessageDispatcher.swift
       - path: HomeboardNative/Sources/UITestFixture.swift
-      - path: HomeboardNative/Sources/AdvisorCardView.swift
-      - path: HomeboardNative/Sources/AdvisorDraftGenerator.swift
-      - path: HomeboardNative/Sources/AdvisorOutcomeMemory.swift
-      - path: HomeboardNative/Sources/AdvisorSensitiveStore.swift
-      - path: HomeboardNative/Sources/AdvisorReplyIntake.swift
       - path: HomeboardNative/Resources/Assets.xcassets
         buildPhase: resources
       - path: HomeboardNative/Resources/PrivacyInfo.xcprivacy
@@ -215,6 +220,8 @@ targets:
         Debug:
           CODE_SIGN_ENTITLEMENTS: HomeboardMac/HomeboardMacDebug.entitlements
           PRODUCT_BUNDLE_IDENTIFIER: com.homeboard.native.mac.dev
+        Release:
+          HOMEBOARD_API_BASE_URL: "https://joinhomeboard.com"
     dependencies:
       - target: HomeboardMacSafariExtension
   HomeboardMacSafariExtension:
@@ -247,6 +254,8 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.homeboard.native.mac.dev.safari
+        Release:
+          HOMEBOARD_API_BASE_URL: "https://joinhomeboard.com"
   HomeboardNativeTests:
     type: bundle.unit-test
     platform: iOS
@@ -292,36 +301,6 @@ schemes:
       targets:
         - HomeboardNativeTests
         - HomeboardNativeUITests
-  Homeboard Advisor Inference Tests:
-    build:
-      targets:
-        HomeboardNative: all
-        HomeboardNativeUITests: [test]
-    test:
-      config: Debug
-      targets:
-        - HomeboardNativeUITests
-      environmentVariables:
-        HOMEBOARD_RUN_REAL_AI: "1"
-  Homeboard Advisor Preview:
-    build:
-      targets:
-        HomeboardNative: all
-        HomeboardNativeTests: [test]
-    run:
-      config: Debug
-      environmentVariables:
-        HOMEBOARD_API_BASE_URL: "https://real-estate-git-codex-adviso-92a5ad-samyanmangat-6662s-projects.vercel.app"
-        HOMEBOARD_PUBLIC_WEB_URL: "https://real-estate-git-codex-adviso-92a5ad-samyanmangat-6662s-projects.vercel.app"
-        HOMEBOARD_BUILD_CHANNEL: "advisor-stack-preview"
-    test:
-      config: Debug
-      targets:
-        - HomeboardNativeTests
-      environmentVariables:
-        HOMEBOARD_API_BASE_URL: "https://real-estate-git-codex-adviso-92a5ad-samyanmangat-6662s-projects.vercel.app"
-        HOMEBOARD_PUBLIC_WEB_URL: "https://real-estate-git-codex-adviso-92a5ad-samyanmangat-6662s-projects.vercel.app"
-        HOMEBOARD_BUILD_CHANNEL: "advisor-stack-preview"
   Homeboard Safari Setup (Mac):
     build:
       targets:

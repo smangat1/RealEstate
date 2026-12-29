@@ -4,10 +4,7 @@ import { resolve } from "node:path";
 import test from "node:test";
 
 const root = process.cwd();
-const appModel = readFileSync(
-  resolve(root, "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift"),
-  "utf8",
-);
+const appModel = ["ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift"].map((p) => readFileSync(resolve(root, p), "utf8")).join("\n");
 const onboardingView = readFileSync(
   resolve(root, "ios/HomeboardNative/HomeboardNative/Sources/AccountOnboardingView.swift"),
   "utf8",
@@ -20,7 +17,7 @@ const mobileOnboardingRoute = readFileSync(
   resolve(root, "app/api/mobile/onboarding/route.ts"),
   "utf8",
 );
-const boardData = readFileSync(resolve(root, "lib/board-data.ts"), "utf8");
+const boardData = ["lib/board-mappers.ts", "lib/board-scoring.ts", "lib/board-members.ts", "lib/board-listings.ts", "lib/board-data.ts"].map((p) => readFileSync(resolve(root, p), "utf8")).join("\n");
 const prismaSchema = readFileSync(resolve(root, "prisma/schema.prisma"), "utf8");
 const migration = readFileSync(
   resolve(root, "prisma/migrations/20260831025500_idempotent_board_creation/migration.sql"),

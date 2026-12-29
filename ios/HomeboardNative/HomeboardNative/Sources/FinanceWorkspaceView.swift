@@ -135,6 +135,7 @@ struct SharedGroupHubView: View {
             }
             .buttonStyle(HomeboardAreaButtonStyle())
             .accessibilityLabel("Board settings")
+            .accessibilityIdentifier("homeboard.settings.open")
           }
 
             VStack(spacing: 18) {
@@ -275,7 +276,7 @@ struct SharedGroupHubView: View {
                 .frame(width: 7, height: 7)
                 .padding(.top, 6)
               VStack(alignment: .leading, spacing: 2) {
-                Text(message.authorName?.isEmpty == false ? message.authorName! : message.role == "assistant" ? "Advisor" : "Roommate")
+                Text(message.authorName?.isEmpty == false ? message.authorName! : message.role == "assistant" ? "System" : "Roommate")
                   .font(.caption2.weight(.bold))
                   .foregroundStyle(HomeboardPalette.tertiaryText)
                 Text(message.content)

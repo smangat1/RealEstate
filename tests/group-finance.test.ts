@@ -13,7 +13,28 @@ import {
   sanitizeStoredSplitUserIds,
 } from "@/lib/group-finance";
 
-const read = (path: string) => readFileSync(path, "utf8");
+const read = (path: string) => {
+  const expanded: Record<string, string[]> = {
+    "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift": [
+      "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift",
+    ],
+    "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift": [
+      "ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapView.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapComponents.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/SharedListingDetailView.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/SharedGroupAndChatView.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/SharedSettingsAndSafetyView.swift",
+      "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift",
+    ],
+  };
+  const paths = expanded[path];
+  return paths ? paths.map((p) => readFileSync(p, "utf8")).join("\n") : readFileSync(path, "utf8");
+};
 
 test("the third tab is a Group hub with chat and finance destinations", () => {
   const shell = read("ios/HomeboardNative/HomeboardNative/Sources/BoardShellView.swift");
@@ -118,7 +139,7 @@ test("navigating away from a ledger refresh never surfaces cancellation as an er
   const appModel = read("ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift");
   const loadExpenses = appModel.slice(
     appModel.indexOf("func loadBoardExpenses()"),
-    appModel.indexOf("func optimizeRoomAssignment"),
+    appModel.indexOf("func addBoardExpense("),
   );
 
   assert.match(loadExpenses, /catch is CancellationError/);

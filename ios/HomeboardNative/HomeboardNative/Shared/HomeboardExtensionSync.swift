@@ -587,7 +587,7 @@ enum HomeboardExtensionSyncClient {
       .joined()
   }
 
-  private static func backendBaseURL() throws -> URL {
+  static func backendBaseURL() throws -> URL {
     if
       let configured = Bundle.main.object(
         forInfoDictionaryKey: "HomeboardAPIBaseURL"

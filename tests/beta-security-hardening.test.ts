@@ -11,7 +11,14 @@ import {
 import { isSafeHttpUrl, safeRelativePath, sanitizePlainText } from "@/lib/input-safety";
 
 const root = process.cwd();
-const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+const read = (path: string) => {
+  const group: Record<string, string[]> = {
+    "lib/board-data.ts": ['lib/board-mappers.ts', 'lib/board-scoring.ts', 'lib/board-members.ts', 'lib/board-listings.ts', 'lib/board-data.ts'],
+    "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift": ['ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift'],
+    "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift": ['ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapComponents.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedListingDetailView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedGroupAndChatView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedSettingsAndSafetyView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift'],
+  };
+  return (group[path] ?? [path]).map((p) => readFileSync(resolve(root, p), "utf8")).join("\n");
+};
 
 function routeFiles(directory: string): string[] {
   return readdirSync(resolve(root, directory), { withFileTypes: true }).flatMap((entry) => {
@@ -172,7 +179,7 @@ test("in-memory throttling and board payloads have hard growth bounds", () => {
 
   assert.match(throttle, /MAX_THROTTLE_ENTRIES = 10_000/);
   assert.match(throttle, /throttleStore\.delete\(oldestKey\)/);
-  assert.match(boardData, /chatMessages: \{ orderBy: \{ createdAt: "desc" \}, take: 250, include: \{ advisorPayload: true \} \}/);
+  assert.match(boardData, /chatMessages: \{ orderBy: \{ createdAt: "desc" \}, take: 250 \}/);
   assert.match(boardData, /comments: \{ include: \{ roommate: true \}, orderBy: \{ createdAt: "desc" \}, take: 100 \}/);
   assert.match(boardData, /\[\.\.\.board\.chatMessages\]\.reverse\(\)/);
 });

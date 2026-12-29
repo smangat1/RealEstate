@@ -16,7 +16,7 @@ function nativeSource(filename: string) {
 
 const apiSource = nativeSource("HomeboardAPI.swift");
 const configSource = nativeSource("HomeboardConfig.swift");
-const appModelSource = nativeSource("AppModel.swift");
+const appModelSource = ["ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift", "ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift"].map((p) => readFileSync(p, "utf8")).join("\n");
 const boardShellSource = nativeSource("BoardShellView.swift");
 const authViewSource = nativeSource("AccountOnboardingView.swift");
 const appleAuthViewSource = nativeSource("AppleAuthView.swift");
@@ -71,7 +71,7 @@ const extensionSyncSource = readFileSync(
   ),
   "utf8",
 );
-const workspaceSource = nativeSource("SharedWorkspaceView.swift");
+const workspaceSource = ["ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapComponents.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedListingDetailView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedGroupAndChatView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedSettingsAndSafetyView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift"].map((p) => readFileSync(p, "utf8")).join("\n");
 const accountRouteSource = readFileSync(
   resolve(process.cwd(), "app/api/mobile/account/route.ts"),
   "utf8",
@@ -87,10 +87,7 @@ const nativeProjectDefinition = readFileSync(
   resolve(process.cwd(), "ios/HomeboardNative/project.yml"),
   "utf8",
 );
-const boardDataSource = readFileSync(
-  resolve(process.cwd(), "lib/board-data.ts"),
-  "utf8",
-);
+const boardDataSource = ["lib/board-mappers.ts", "lib/board-scoring.ts", "lib/board-members.ts", "lib/board-listings.ts", "lib/board-data.ts"].map((p) => readFileSync(resolve(process.cwd(), p), "utf8")).join("\n");
 const authSource = readFileSync(resolve(process.cwd(), "lib/auth.ts"), "utf8");
 const commuteServiceSource = readFileSync(
   resolve(process.cwd(), "lib/commute-service.ts"),
@@ -177,7 +174,7 @@ test("startup refreshes auth only for an unauthorized response", () => {
 test("board creation never seeds the catalog or waits indefinitely on commute enrichment", () => {
   const createBoardFlow = boardDataSource.slice(
     boardDataSource.indexOf("export async function createBoardAndReturnId"),
-    boardDataSource.indexOf("async function addBoardEvent"),
+    boardDataSource.indexOf("export async function saveBoardProfile"),
   );
   const commuteFlow = commuteServiceSource.slice(
     commuteServiceSource.indexOf("export async function estimateCommutes"),
@@ -220,16 +217,16 @@ test("native cached board state clears only after a successful different-user re
     appModelSource.indexOf("func bootstrap"),
   );
   const sessionFlow = appModelSource.slice(
-    appModelSource.indexOf("private func applySessionResponse"),
-    appModelSource.indexOf("private func seedOnboardingMessagesIfNeeded"),
+    appModelSource.indexOf("func applySessionResponse"),
+    appModelSource.indexOf("func seedOnboardingMessagesIfNeeded"),
   );
   const localMergeFlow = appModelSource.slice(
-    appModelSource.indexOf("private func applyLocalBoardContributions"),
-    appModelSource.indexOf("private func removePersistedStressTestListings"),
+    appModelSource.indexOf("func applyLocalBoardContributions"),
+    appModelSource.indexOf("func removePersistedStressTestListings"),
   );
   const syntheticMemberFlow = appModelSource.slice(
-    appModelSource.indexOf("private func ensureCurrentAccountMemberPresence"),
-    appModelSource.indexOf("private enum NativeAuthSessionStore"),
+    appModelSource.indexOf("func ensureCurrentAccountMemberPresence"),
+    appModelSource.length,
   );
 
   assert.doesNotMatch(initFlow, /restoredRemoteBoardLacksMembership|restoredIdentityMismatch/);
@@ -307,8 +304,8 @@ test("the post-auth board chooser is compact, immediate, and does not reset tab 
   assert.doesNotMatch(boardRefresh, /boardTab = \.board/);
 
   const boardLoad = appModelSource.slice(
-    appModelSource.indexOf("private func loadBoard"),
-    appModelSource.indexOf("private func applySessionResponse"),
+    appModelSource.indexOf("func loadBoard"),
+    appModelSource.indexOf("func applySessionResponse"),
   );
   assert.doesNotMatch(boardLoad, /boardTab = \.board/);
 });
@@ -491,8 +488,8 @@ test("onboarding keeps only core setup steps and teaches the first listing save"
   assert.match(workspaceSource, /Edit details/);
   assert.match(workspaceSource, /Scroll to tuck away · tap the tab to reopen/);
   const safariGuide = workspaceSource.slice(
-    workspaceSource.indexOf("private struct SharedSafariSaveGuideSheet"),
-    workspaceSource.indexOf("private struct SharedSettingsSheet"),
+    workspaceSource.indexOf("struct SharedSafariSaveGuideSheet"),
+    workspaceSource.indexOf("struct SharedSettingsSheet"),
   );
   assert.doesNotMatch(safariGuide, /ScrollView/);
   assert.doesNotMatch(workspaceSource, /label: "AirDrop"|label: "Messages"|label: "Mail"/);

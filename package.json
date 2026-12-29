@@ -9,7 +9,6 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "test": "tsx --test tests/**/*.test.ts",
-    "test:advisor-notification-db": "NODE_OPTIONS='--conditions=react-server' tsx scripts/verify-advisor-notification-db.ts",
     "typecheck": "tsc --noEmit --pretty false && tsc --project tsconfig.tests.json --pretty false",
     "secrets:check": "tsx scripts/check-tracked-secrets.ts",
     "env:check": "tsx scripts/check-env-contract.ts",
@@ -45,7 +44,6 @@
     "react-dom": "^19.2.8",
     "server-only": "^0.0.1",
     "sharp": "^0.35.4",
-    "stripe": "^22.6.2",
     "zod": "^4.5.4"
   },
   "devDependencies": {

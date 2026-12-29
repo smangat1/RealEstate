@@ -5,7 +5,6 @@ enum HomeboardAPIError: LocalizedError {
   case invalidResponse
   case unauthorized
   case missingSession
-  case backendMismatch(origin: String, serverCommit: String, reason: String)
   case server(String)
   case response(
     endpoint: String,
@@ -25,8 +24,6 @@ enum HomeboardAPIError: LocalizedError {
       return "Your session is no longer valid. Please sign in again."
     case .missingSession:
       return "This account requires a live auth session before continuing."
-    case .backendMismatch(let origin, let serverCommit, let reason):
-      return "Advisor draft was not saved because this build is connected to an incompatible server (\(origin), \(serverCommit)): \(reason)"
     case .server(let message):
       return message
     case .response(let endpoint, let status, let contentType, _, let message):
@@ -81,67 +78,6 @@ struct MobileBoardLoadResponse: Decodable {
   var board: MobileBoard
   var profile: RemoteRentalProfilePayload
   var missingFields: [String]
-  var advisorPayload: AdvisorMessagePayload?
-  var replyAnalysis: AdvisorReplyAnalysis?
-  var replyLog: AdvisorReplyLog?
-  var preferenceProposal: AdvisorPreferenceProposal?
-  var preferenceResolution: AdvisorPreferenceResolution?
-  var outreachEvidence: AdvisorOutreachEvidence?
-}
-
-struct AdvisorPreferenceResolution: Decodable {
-  var status: String
-}
-
-struct AdvisorOutreachEvidence: Decodable {
-  var kind: String
-  var recorded: Bool
-  var deliveryVerified: Bool
-  var followUpEligible: Bool
-  var followUpScheduledFor: String?
-  var outreachId: String? = nil
-  var advisorMessageId: String? = nil
-}
-
-struct AdvisorPreferenceProposalResponse: Decodable {
-  var preferenceProposal: AdvisorPreferenceProposal?
-}
-
-struct AdvisorPreferenceProposalActionRequest: Encodable {
-  var action: String
-}
-
-struct AdvisorFeedbackSnapshot: Encodable {
-  var kind: String? = nil
-  var listingId: String? = nil
-  var outreachId: String? = nil
-  var source: String? = nil
-  var changeFields: [String]? = nil
-  var tone: String? = nil
-  var templateId: String? = nil
-  var generationSource: String? = nil
-  var executionStatus: String? = nil
-}
-
-struct AdvisorFeedbackRequest: Encodable {
-  var subjectType: String
-  var subjectId: String
-  var signal: String
-  var reasonCode: String?
-  var note: String?
-  var engine: String?
-  var subjectKind: String?
-  var boardListingId: String?
-  var snapshot: AdvisorFeedbackSnapshot
-}
-
-struct AdvisorFeedbackResponse: Decodable {
-  struct SavedFeedback: Decodable {
-    var id: String
-    var createdAt: String
-    var duplicate: Bool
-  }
-  var feedback: SavedFeedback
 }
 
 struct MobileListingInventoryResponse: Decodable {
@@ -154,86 +90,21 @@ struct MobileListingInventoryResponse: Decodable {
 struct MobileHealthResponse: Decodable {
   var apiVersion: String
   var serverCommit: String
-  var checks: MobileHealthChecks?
-  var capabilities: MobileHealthCapabilities?
-  var routeMethods: MobileHealthRouteMethods?
-}
-
-struct MobileHealthChecks: Decodable {
-  var advisorDraftPersistence: String?
-}
-
-struct MobileHealthCapabilities: Decodable {
-  var advisorDraftAcceptance: Bool?
-}
-
-struct MobileHealthRouteMethods: Decodable {
-  var boardMessages: [String]?
-}
-
-enum AdvisorBackendCompatibility {
-  static func advisorDraftAcceptanceIssue(_ health: MobileHealthResponse) -> String? {
-    guard health.capabilities?.advisorDraftAcceptance == true else {
-      return "Advisor draft persistence is unavailable."
-    }
-    guard health.checks?.advisorDraftPersistence == "ok" else {
-      return "The Advisor payload schema is not ready."
-    }
-    guard health.routeMethods?.boardMessages?.contains("PATCH") == true else {
-      return "PATCH /api/mobile/boards/[id]/messages is unavailable."
-    }
-    return nil
-  }
-}
-
-struct BoardNotificationSettings: Codable, Hashable {
-  var digestHourLocal: Int
-  var timeZone: String
-  var timeZoneSource: String?
-  var nonCriticalPushEnabled: Bool
-  var urgentPushesAlwaysEnabled: Bool
-  var scope: String
-}
-
-enum AdvisorNotificationTimeZonePolicy {
-  static func shouldOfferDeviceUpdate(stored: String, device: String) -> Bool {
-    stored != device && TimeZone(identifier: device) != nil
-  }
-
-  static func zoneAfterDeviceRegistration(
-    stored: String,
-    source: String,
-    device: String
-  ) -> String {
-    source == "fallback" && TimeZone(identifier: device) != nil ? device : stored
-  }
 }
 
 struct MobileBoardMessageCreateRequest: Encodable {
   var content: String
-  var tone: String?
-  var regenerateOnly: Bool?
-  var originatingMessageId: String?
   var messageId: String?
   var replyToMessageId: String?
-  var preferenceCandidate: AdvisorPreferenceCandidate?
 
   init(
     content: String,
-    tone: String? = nil,
-    regenerateOnly: Bool? = nil,
-    originatingMessageId: String? = nil,
     messageId: String? = nil,
-    replyToMessageId: String? = nil,
-    preferenceCandidate: AdvisorPreferenceCandidate? = nil
+    replyToMessageId: String? = nil
   ) {
     self.content = content
-    self.tone = tone
-    self.regenerateOnly = regenerateOnly
-    self.originatingMessageId = originatingMessageId
     self.messageId = messageId
     self.replyToMessageId = replyToMessageId
-    self.preferenceCandidate = preferenceCandidate
   }
 }
 
@@ -250,38 +121,6 @@ private struct MobileBlocksResponse: Decodable {
   var blocks: [BlockedUser]
 }
 
-struct AdvisorPreferenceCandidateSignal: Codable, Hashable {
-  var feature: String
-  var weight: Int
-  var evidence: String
-  var intent: String
-}
-
-struct AdvisorPreferenceCandidate: Codable, Hashable {
-  var boardId: String
-  var messageId: String
-  var boardRevision: String
-  var source: String
-  var signals: [AdvisorPreferenceCandidateSignal]
-}
-
-private struct MobileAdvisorAcceptedDraftRequest: Encodable {
-  var messageId: String
-  var payload: AdvisorMessagePayload
-}
-
-private struct MobileAdvisorOutreachRequest: Encodable {
-  var advisorMessageId: String
-  var method: String
-}
-
-struct MobileAdvisorReplyRequest: Encodable {
-  var text: String
-  var outreachId: String
-  var confirmationId: String
-  var extractionSource: String = "manual"
-}
-
 private struct MobileBoardExpenseRequest: Encodable {
   var description: String
   var category: String
@@ -289,34 +128,6 @@ private struct MobileBoardExpenseRequest: Encodable {
   var boardListingId: String?
   var paidByUserId: String?
   var splitUserIds: [String]?
-}
-
-private struct MobileRoomAssignmentRequest: Encodable {
-  var rooms: [AdvisorRoomInput]
-}
-
-private struct MobileTourAvailabilityRequest: Encodable {
-  var windows: [TourAvailabilityWindow]
-}
-
-private struct MobileAdvisorFinancialUpdateRequest: Encodable {
-  var disclosureMode: String
-  var annualIncomeMin: Int?
-  var annualIncomeMax: Int?
-  var creditScoreMin: Int?
-  var creditScoreMax: Int?
-  var promptCompleted: Bool
-}
-
-private struct MobileAdvisorFundRequest: Encodable {
-  var amountCents: Int
-}
-
-struct MobileAdvisorFundResponse: Decodable {
-  var clientSecret: String?
-  var paymentIntentId: String
-  var amountCents: Int
-  var simulated: Bool? = false
 }
 
 private struct MobileListingCreateRequest: Encodable {
@@ -422,13 +233,11 @@ private struct MobileBoardUpdateRequest: Encodable {
   let action: String
   let content: String
   let messageId: String?
-  let preferenceCandidate: AdvisorPreferenceCandidate?
 
-  init(content: String, messageId: String? = nil, preferenceCandidate: AdvisorPreferenceCandidate? = nil) {
+  init(content: String, messageId: String? = nil) {
     action = "update"
     self.content = content
     self.messageId = messageId
-    self.preferenceCandidate = preferenceCandidate
   }
 }
 
@@ -483,12 +292,6 @@ private struct PushDeviceDeleteRequest: Encodable {
   var token: String
 }
 
-private struct BoardNotificationSettingsRequest: Encodable {
-  var digestHourLocal: Int
-  var timeZone: String
-  var nonCriticalPushEnabled: Bool
-}
-
 private struct NativeDiagnosticsRequest: Encodable {
   var payloads: [String]
   var appVersion: String
@@ -507,7 +310,6 @@ private struct MobileBugReportRequest: Encodable {
   var apiOriginSource: String
   var apiVersion: String
   var apiCommit: String
-  var apiAdvisorDraftAcceptanceReady: Bool?
   var apiVersionError: String?
   var deviceKind: String
   var osVersion: String
@@ -591,13 +393,6 @@ struct RemoteRentalProfilePayload: Decodable {
   var groupSize: Int?
   var notes: String?
   var rentalReadiness: RentalReadiness?
-  // Decode-only legacy fields. New iOS requests never encode these; AppModel
-  // migrates any existing local values into the device-only Keychain store.
-  var advisorFinancialMode: String?
-  var advisorIncomeMultiple: String?
-  var advisorCreditScore: String?
-  var advisorSetupCompletedAt: String?
-  var advisorSetupVersion: Int?
 }
 
 private struct SupabaseAuthResponse: Decodable {
@@ -754,8 +549,6 @@ private struct RemoteRentalProfileRequest: Encodable {
   var rentalReadiness: RentalReadinessRequest
   var completionStatus: String
   var notes: String?
-  var advisorSetupCompletedAt: String?
-  var advisorSetupVersion: Int?
   var createdAt: String
   var updatedAt: String
   var intent: String? = "rent"
@@ -1026,12 +819,8 @@ final class HomeboardAPI {
     accessToken: String,
     boardId: String,
     content: String,
-    tone: String? = nil,
-    regenerateOnly: Bool? = nil,
-    originatingMessageId: String? = nil,
     messageId: String? = nil,
-    replyToMessageId: String? = nil,
-    preferenceCandidate: AdvisorPreferenceCandidate? = nil
+    replyToMessageId: String? = nil
   ) async throws -> MobileBoardLoadResponse {
     return try await requestBackend(
       path: "/api/mobile/boards/\(boardId)/messages",
@@ -1039,12 +828,8 @@ final class HomeboardAPI {
       accessToken: accessToken,
       body: MobileBoardMessageCreateRequest(
         content: content,
-        tone: tone,
-        regenerateOnly: regenerateOnly,
-        originatingMessageId: originatingMessageId,
         messageId: messageId,
-        replyToMessageId: replyToMessageId,
-        preferenceCandidate: preferenceCandidate
+        replyToMessageId: replyToMessageId
       )
     )
   }
@@ -1097,125 +882,6 @@ final class HomeboardAPI {
     return response.blocks
   }
 
-  func loadAdvisorPreferenceProposal(
-    accessToken: String,
-    boardId: String
-  ) async throws -> AdvisorPreferenceProposalResponse {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/preference-proposals",
-      accessToken: accessToken
-    )
-  }
-
-  func resolveAdvisorPreferenceProposal(
-    accessToken: String,
-    boardId: String,
-    proposalId: String,
-    action: String
-  ) async throws -> MobileBoardLoadResponse {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/preference-proposals/\(proposalId)",
-      method: "PATCH",
-      accessToken: accessToken,
-      body: AdvisorPreferenceProposalActionRequest(action: action)
-    )
-  }
-
-  func submitAdvisorFeedback(
-    accessToken: String,
-    boardId: String,
-    request: AdvisorFeedbackRequest
-  ) async throws -> AdvisorFeedbackResponse {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/advisor/feedback",
-      method: "POST",
-      accessToken: accessToken,
-      body: request
-    )
-  }
-
-  func acceptAdvisorDraft(
-    accessToken: String,
-    boardId: String,
-    messageId: String,
-    payload: AdvisorMessagePayload
-  ) async throws -> MobileBoardLoadResponse {
-    let health = try await fetchHealth()
-    if let issue = AdvisorBackendCompatibility.advisorDraftAcceptanceIssue(health) {
-      throw HomeboardAPIError.backendMismatch(
-        origin: HomeboardConfig.backendBaseURL.absoluteString,
-        serverCommit: health.serverCommit,
-        reason: issue
-      )
-    }
-    return try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/messages",
-      method: "PATCH",
-      accessToken: accessToken,
-      body: MobileAdvisorAcceptedDraftRequest(messageId: messageId, payload: payload)
-    )
-  }
-
-  func fetchAdvisorFinancialStatus(
-    accessToken: String,
-    boardId: String
-  ) async throws -> AdvisorFinancialStatus {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/advisor-finances",
-      accessToken: accessToken
-    )
-  }
-
-  func updateAdvisorFinancialStatus(
-    accessToken: String,
-    boardId: String,
-    disclosureMode: String,
-    annualIncomeMin: Int?,
-    annualIncomeMax: Int?,
-    creditScoreMin: Int?,
-    creditScoreMax: Int?,
-    promptCompleted: Bool
-  ) async throws -> AdvisorFinancialStatus {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/advisor-finances",
-      method: "PUT",
-      accessToken: accessToken,
-      body: MobileAdvisorFinancialUpdateRequest(
-        disclosureMode: disclosureMode,
-        annualIncomeMin: annualIncomeMin,
-        annualIncomeMax: annualIncomeMax,
-        creditScoreMin: creditScoreMin,
-        creditScoreMax: creditScoreMax,
-        promptCompleted: promptCompleted
-      )
-    )
-  }
-
-  func fetchAdvisorWalletStatus(
-    accessToken: String,
-    boardId: String
-  ) async throws -> AdvisorWalletStatus {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/wallet",
-      accessToken: accessToken
-    )
-  }
-
-#if DEBUG
-  func createAdvisorFundingIntent(
-    accessToken: String,
-    boardId: String,
-    amountCents: Int
-  ) async throws -> MobileAdvisorFundResponse {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/wallet/fund",
-      method: "POST",
-      accessToken: accessToken,
-      body: MobileAdvisorFundRequest(amountCents: amountCents)
-    )
-  }
-
-#endif
   func addListing(accessToken: String, boardId: String, listing: ListingPreview) async throws -> MobileBoardLoadResponse {
     try await requestBackend(
       path: "/api/mobile/boards/\(boardId)/listings",
@@ -1265,68 +931,6 @@ final class HomeboardAPI {
     )
   }
 
-  func recordAdvisorOutreach(
-    accessToken: String,
-    boardId: String,
-    listingId: String,
-    advisorMessageId: String,
-    method: String
-  ) async throws -> MobileBoardLoadResponse {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/listings/\(listingId)/outreach",
-      method: "POST",
-      accessToken: accessToken,
-      body: MobileAdvisorOutreachRequest(
-        advisorMessageId: advisorMessageId,
-        method: method
-      )
-    )
-  }
-
-  func loadAdvisorApplicationPacket(
-    accessToken: String,
-    boardId: String,
-    listingId: String
-  ) async throws -> AdvisorApplicationPacket {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/listings/\(listingId)/application-packet",
-      accessToken: accessToken
-    )
-  }
-
-  func submitAdvisorReply(
-    accessToken: String,
-    boardId: String,
-    listingId: String,
-    text: String,
-    outreachId: String,
-    confirmationId: UUID,
-    extractionSource: String
-  ) async throws -> MobileBoardLoadResponse {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/listings/\(listingId)/reply",
-      method: "POST",
-      accessToken: accessToken,
-      body: MobileAdvisorReplyRequest(
-        text: text,
-        outreachId: outreachId,
-        confirmationId: confirmationId.uuidString.lowercased(),
-        extractionSource: extractionSource
-      )
-    )
-  }
-
-  func loadAdvisorReplyThreads(
-    accessToken: String,
-    boardId: String
-  ) async throws -> [AdvisorReplyThreadOption] {
-    let response: AdvisorReplyThreadsResponse = try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/advisor/reply-threads",
-      accessToken: accessToken
-    )
-    return response.threads
-  }
-
   func loadBoardExpenses(accessToken: String, boardId: String) async throws -> BoardExpenseLedger {
     try await requestBackend(
       path: "/api/mobile/boards/\(boardId)/expenses",
@@ -1356,40 +960,6 @@ final class HomeboardAPI {
         paidByUserId: paidByUserId,
         splitUserIds: splitUserIds
       )
-    )
-  }
-
-  func optimizeRoomAssignment(
-    accessToken: String,
-    boardId: String,
-    listingId: String,
-    rooms: [AdvisorRoomInput]
-  ) async throws -> AdvisorRoomAssignmentResult {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/listings/\(listingId)/room-assignment",
-      method: "POST",
-      accessToken: accessToken,
-      body: MobileRoomAssignmentRequest(rooms: rooms)
-    )
-  }
-
-  func loadTourAvailability(accessToken: String, boardId: String) async throws -> TourAvailabilityPayload {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/tour-availability",
-      accessToken: accessToken
-    )
-  }
-
-  func saveTourAvailability(
-    accessToken: String,
-    boardId: String,
-    windows: [TourAvailabilityWindow]
-  ) async throws -> TourAvailabilityPayload {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/tour-availability",
-      method: "PUT",
-      accessToken: accessToken,
-      body: MobileTourAvailabilityRequest(windows: windows)
     )
   }
 
@@ -1607,13 +1177,12 @@ final class HomeboardAPI {
     accessToken: String,
     boardId: String,
     content: String,
-    messageId: String? = nil,
-    preferenceCandidate: AdvisorPreferenceCandidate? = nil
+    messageId: String? = nil
   ) async throws -> MobileBoardLoadResponse {
     try await boardUpdate(
       accessToken: accessToken,
       boardId: boardId,
-      body: .init(content: content, messageId: messageId, preferenceCandidate: preferenceCandidate)
+      body: .init(content: content, messageId: messageId)
     )
   }
 
@@ -1758,50 +1327,6 @@ final class HomeboardAPI {
     )
   }
 
-  func loadBoardNotificationSettings(
-    accessToken: String,
-    boardId: String
-  ) async throws -> BoardNotificationSettings {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/notification-settings",
-      accessToken: accessToken
-    )
-  }
-
-  func updateBoardNotificationSettings(
-    accessToken: String,
-    boardId: String,
-    digestHourLocal: Int,
-    timeZone: String,
-    nonCriticalPushEnabled: Bool
-  ) async throws -> BoardNotificationSettings {
-    try await requestBackend(
-      path: "/api/mobile/boards/\(boardId)/notification-settings",
-      method: "PATCH",
-      accessToken: accessToken,
-      body: BoardNotificationSettingsRequest(
-        digestHourLocal: digestHourLocal,
-        timeZone: timeZone,
-        nonCriticalPushEnabled: nonCriticalPushEnabled
-      )
-    )
-  }
-
-  func uploadNativeDiagnostics(accessToken: String, payloads: [String]) async throws {
-    guard !payloads.isEmpty else { return }
-    let info = Bundle.main.infoDictionary
-    let _: EmptyResponse = try await requestBackend(
-      path: "/api/mobile/diagnostics",
-      method: "POST",
-      accessToken: accessToken,
-      body: NativeDiagnosticsRequest(
-        payloads: payloads,
-        appVersion: info?["CFBundleShortVersionString"] as? String ?? "unknown",
-        buildNumber: info?["CFBundleVersion"] as? String ?? "unknown"
-      )
-    )
-  }
-
   func submitBugReport(
     accessToken: String,
     description: String,
@@ -1815,7 +1340,6 @@ final class HomeboardAPI {
     shareDiagnostics: String,
     apiVersion: String?,
     apiCommit: String?,
-    apiAdvisorDraftAcceptanceReady: Bool?,
     apiVersionError: String?
   ) async throws -> MobileBugReportResponse {
     return try await requestBackend(
@@ -1834,7 +1358,6 @@ final class HomeboardAPI {
         apiOriginSource: HomeboardConfig.backendConfigurationSource,
         apiVersion: apiVersion ?? "unavailable",
         apiCommit: apiCommit ?? "unavailable",
-        apiAdvisorDraftAcceptanceReady: apiAdvisorDraftAcceptanceReady,
         apiVersionError: apiVersionError.map { String($0.prefix(500)) },
         deviceKind: deviceKind,
         osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
@@ -1843,6 +1366,21 @@ final class HomeboardAPI {
         memberCount: memberCount,
         savedListingCount: savedListingCount,
         shareDiagnostics: shareDiagnostics
+      )
+    )
+  }
+
+  func uploadNativeDiagnostics(accessToken: String, payloads: [String]) async throws {
+    guard !payloads.isEmpty else { return }
+    let info = Bundle.main.infoDictionary
+    let _: EmptyResponse = try await requestBackend(
+      path: "/api/mobile/diagnostics",
+      method: "POST",
+      accessToken: accessToken,
+      body: NativeDiagnosticsRequest(
+        payloads: payloads,
+        appVersion: info?["CFBundleShortVersionString"] as? String ?? "unknown",
+        buildNumber: info?["CFBundleVersion"] as? String ?? "unknown"
       )
     )
   }
@@ -2190,11 +1728,6 @@ extension RentalProfile {
       hasProofOfIncome: false
     )
     self.readiness.notes = remote.notes ?? self.readiness.notes
-    self.advisorFinancialMode = remote.advisorFinancialMode
-    self.advisorIncomeMultiple = remote.advisorIncomeMultiple
-    self.advisorCreditScore = remote.advisorCreditScore
-    self.advisorSetupCompletedAt = remote.advisorSetupCompletedAt
-    self.advisorSetupVersion = remote.advisorSetupVersion
   }
 
   private static func stringAmount(_ value: Double?) -> String {
@@ -2247,8 +1780,6 @@ extension RemoteRentalProfileRequest {
     )
     self.completionStatus = profile.isBoardReady ? "complete" : "incomplete"
     self.notes = profile.readiness.notes.isEmpty ? nil : profile.readiness.notes
-    self.advisorSetupCompletedAt = profile.advisorSetupCompletedAt
-    self.advisorSetupVersion = profile.advisorSetupVersion
     self.createdAt = now
     self.updatedAt = now
     self.locations = profile.city.isEmpty ? [] : [profile.city]

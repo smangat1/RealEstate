@@ -10,7 +10,6 @@ import { createAPNsProviderToken } from "@/lib/apns-token";
 import {
   classifyBoardPushAttempt,
 } from "@/lib/apns-delivery";
-import { isAdvisorPushEnabled } from "@/lib/advisor-push";
 import { sendOperationalAlert } from "@/lib/monitoring";
 import { prisma } from "@/lib/prisma";
 
@@ -36,12 +35,7 @@ type ProviderCredentials = {
 
 export type BoardPushType =
   | "board_chat"
-  | "advisor_follow_up"
-  | "listing_change"
-  | "negotiation_comp"
-  | "scam_warning"
-  | "advisor_group_nag"
-  | "advisor_digest";
+  | "listing_change";
 
 let cachedProviderToken: { value: string; issuedAt: number } | null = null;
 
@@ -186,9 +180,6 @@ export async function notifyBoardMembers(input: {
   recipientUserIds?: string[];
   collapseId?: string;
 }) {
-  if (input.type !== "board_chat" && !isAdvisorPushEnabled()) {
-    return classifyBoardPushAttempt({ configured: false, statuses: [] });
-  }
   const configuration = credentials();
   if (!configuration) return classifyBoardPushAttempt({ configured: false, statuses: [] });
 

@@ -5,17 +5,9 @@ import test from "node:test";
 import {
   InvalidChatReplyTargetError,
   loadChatReplyLinks,
-  routeChatReply,
   storeChatReplyLink,
   validateChatReplyTarget,
 } from "../lib/chat-replies";
-
-const advisorTarget = {
-  id: "advisor-message",
-  boardId: "board-a",
-  role: "assistant",
-  hasAdvisorPayload: true,
-};
 
 test("a reply target from another board is rejected before routing", () => {
   assert.throws(
@@ -23,31 +15,18 @@ test("a reply target from another board is rejected before routing", () => {
       id: "foreign-message",
       boardId: "board-b",
       role: "user",
-      hasAdvisorPayload: false,
     }),
     InvalidChatReplyTargetError,
   );
 });
 
-test("replying to an Advisor card builds the exact implicit advisor command", () => {
-  const routing = routeChatReply("  make this easier to read  ", advisorTarget);
-  assert.equal(routing.isAdvisorRequest, true);
-  assert.equal(routing.isImplicitAdvisorRequest, true);
-  assert.equal(routing.engineCommand, "@advisor make this easier to read");
-});
-
-test("replying to an ordinary board message never selects the Advisor engine", async () => {
-  const routing = routeChatReply("sounds good", {
+test("a reply target on the active board validates cleanly", () => {
+  const target = validateChatReplyTarget("board-a", "roommate-message", {
     id: "roommate-message",
     boardId: "board-a",
     role: "user",
-    hasAdvisorPayload: false,
   });
-  let engineCalls = 0;
-  if (routing.isAdvisorRequest) engineCalls += 1;
-  assert.equal(routing.isAdvisorRequest, false);
-  assert.equal(routing.engineCommand, "sounds good");
-  assert.equal(engineCalls, 0);
+  assert.equal(target?.id, "roommate-message");
 });
 
 test("a missing reply table fails soft for both board reads and sends", async () => {

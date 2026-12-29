@@ -8,23 +8,23 @@
 
 /* Begin PBXBuildFile section */
 		08DEA609F65BC5294136823A /* HomeboardPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 498D5D70E76F58CA75874A53 /* HomeboardPalette.swift */; };
-		08F9E9B09B6AE59364F48037 /* AdvisorReplyIntake.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECCA1195B39BB81562240A6C /* AdvisorReplyIntake.swift */; };
 		0AE54DFADC7B225F37F77150 /* homeboard-mark.png in Resources */ = {isa = PBXBuildFile; fileRef = 672F37334EE5BCC5C9714B2A /* homeboard-mark.png */; };
 		0B9712E0A17A691D7BC33737 /* icon-256.png in Resources */ = {isa = PBXBuildFile; fileRef = 7FCF73F4F2AF7DB995DD6E0F /* icon-256.png */; };
 		0DE567EDBBAAFE1B0B3651F9 /* HomeboardAppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD120DC7D9A784D4E5AE23B2 /* HomeboardAppleSignIn.swift */; };
 		0E16066A124A1CAAB52624D2 /* ShareBootProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = 470A89AE5DC74258BBC83FD6 /* ShareBootProbe.m */; };
+		124A9B0FF6F21472D0A75CBF /* SharedGroupAndChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50455D91D009822D8FBA459 /* SharedGroupAndChatView.swift */; };
 		12D3F5D902E7BA9D9B2BC849 /* icon-96.png in Resources */ = {isa = PBXBuildFile; fileRef = FE0E3A817E9463914A3BA8C7 /* icon-96.png */; };
 		13394B035B15115A08AEEBEF /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95FF9DA419A7DAEBA7D0961D /* WelcomeView.swift */; };
 		14BC67A32612600D65C9F280 /* HomeboardCommuteService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE6C34ACBEE63921623602E5 /* HomeboardCommuteService.swift */; };
 		161DEA3227A9D911F9D15AC2 /* HomeboardNativeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2916E0269D17D65D0CA0E219 /* HomeboardNativeTests.swift */; };
 		17B5C42548EB4D399725CEB7 /* icon-48.png in Resources */ = {isa = PBXBuildFile; fileRef = 77B82ACD13CBDFA2AD002D44 /* icon-48.png */; };
 		185E668327F60D9FCCE619EF /* HomeboardMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A3D4A0349D2B0C2D64FB534 /* HomeboardMacApp.swift */; };
-		1DB81EA83E11A201EA7A3B76 /* AdvisorCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC91685B176A8C96751EF9D0 /* AdvisorCardView.swift */; };
 		1E283618879F96B0621CC64B /* UITestFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16454DD4523AE8F09B3F99E2 /* UITestFixture.swift */; };
 		1EC933E2D2158B93F82E8994 /* HomeboardActionExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 06D1804AE923BECAF92C7D0A /* HomeboardActionExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2154B39048AFBD4E925C7C7C /* SharedSettingsAndSafetyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF0AD307CCD41049072C23FB /* SharedSettingsAndSafetyView.swift */; };
 		259CD0CAF10A02CDFA9E0CD4 /* InAppSafariView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F83B2EE14FB70C9556F3E2 /* InAppSafariView.swift */; };
+		27CD30C82EBE6BF0F5EB6688 /* AppModel+BoardAndListings.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CE425553BD1EEBDC2FE1D2 /* AppModel+BoardAndListings.swift */; };
 		2A5AF129395DD2397F963D4E /* HomeboardExtensionSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */; };
-		2ABADFC14739AD453650A29D /* HomeboardNativeAdvisorChatUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9823B166F6A5B12565336371 /* HomeboardNativeAdvisorChatUITests.swift */; };
 		2B0B41E40E5521A48B544A95 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3C193B56530767CD0B8E7D7F /* Assets.xcassets */; };
 		2CFB096A80CAF30432EE29B1 /* AppleAuthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DE199D733F0E7B4BB625440 /* AppleAuthView.swift */; };
 		358AF2106356FAE938364071 /* homeboard-mark.png in Resources */ = {isa = PBXBuildFile; fileRef = 672F37334EE5BCC5C9714B2A /* homeboard-mark.png */; };
@@ -34,6 +34,7 @@
 		3B944F23DC6F266974409897 /* HomeboardAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F52927D18A60DB80024121 /* HomeboardAPI.swift */; };
 		4016D884D6889D6B4129E40A /* icon-128.png in Resources */ = {isa = PBXBuildFile; fileRef = 97DA211FEEB606D4D4145589 /* icon-128.png */; };
 		42DD7CE594D25B9A4BDF45D4 /* CompactShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81DF93C8A044D0A8CE5D80A9 /* CompactShareViewController.swift */; };
+		454492CF5E2312232824AE61 /* AppModel+PersistenceAndSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = B61572A490B8116D3E1B4BDD /* AppModel+PersistenceAndSync.swift */; };
 		4B9FC1AC1BE5B9C498A293DF /* icon-48.png in Resources */ = {isa = PBXBuildFile; fileRef = 77B82ACD13CBDFA2AD002D44 /* icon-48.png */; };
 		574FE78535771F9EBA7DCFC2 /* HomeboardExtensionSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */; };
 		585823C66666510F477E2860 /* HomeboardSharedImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBB068E60C0E3275AC81447 /* HomeboardSharedImportStore.swift */; };
@@ -55,10 +56,11 @@
 		790524246BBBD9B8761420CE /* HomeboardListingIntelligence.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB788A13F9F06ED9AE027874 /* HomeboardListingIntelligence.swift */; };
 		792161098507BD52B60029E8 /* toolbar-icon.svg in Resources */ = {isa = PBXBuildFile; fileRef = 575C511E3BC5CCE16A232686 /* toolbar-icon.svg */; };
 		795DCA772BF2755776F130EE /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896D608081E5FEB43724C2D5 /* SafariWebExtensionHandler.swift */; };
-		79C9371EF8DC63B339AFE592 /* KeychainSensitiveStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECB08524664C9C447B1ADA12 /* KeychainSensitiveStoreTests.swift */; };
 		7D8FF96A80E3C4413CACBDDC /* HomeboardExtensionSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */; };
+		7EDA0C979E00688EA4FC2287 /* SharedSearchMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9677A0D529AC503CB6671AD /* SharedSearchMapView.swift */; };
 		8346273ABDE9177129F67321 /* HomeboardShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 89B9D8794AE9C993BA4FABA1 /* HomeboardShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		88ABA6BF0ED57B8296B4D99B /* HomeboardMacSafariExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 00182302381C6788EBBE3764 /* HomeboardMacSafariExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8B0C1911309AED7E6FEF3CBA /* SharedListingDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF72B1A65BB31F339D6576BF /* SharedListingDetailView.swift */; };
 		8C09D3172CF919F5466E2033 /* ShareBootProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = 470A89AE5DC74258BBC83FD6 /* ShareBootProbe.m */; };
 		8C797C5D6D06865FC6AF413D /* HomeboardSharedImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBB068E60C0E3275AC81447 /* HomeboardSharedImportStore.swift */; };
 		8D3EEF8F7B5EA5DF48BA70ED /* AccountOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40BB8E5C70D3404DFFB689B5 /* AccountOnboardingView.swift */; };
@@ -68,10 +70,12 @@
 		9523039945E69237CF024B40 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7FEAA85890F20485A17C3A89 /* PrivacyInfo.xcprivacy */; };
 		98B04B6882F97EF9687DEF67 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A69FCB73F4C2B9E99A5B401A /* AppModel.swift */; };
 		9C15FB220B4D10EE8128852B /* icon-96.png in Resources */ = {isa = PBXBuildFile; fileRef = FE0E3A817E9463914A3BA8C7 /* icon-96.png */; };
+		9DE71FD8F3DBADC9A09227FD /* AppModel+AuthAndSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08105F07815F8D3CAE57CDC9 /* AppModel+AuthAndSession.swift */; };
 		9EC8B1DEF7F409A954E248C7 /* BoardShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C9F3B2B705031CFD24F556D /* BoardShellView.swift */; };
 		9ECE8063C952796CE3826F05 /* HomeboardSharedImportStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BBB068E60C0E3275AC81447 /* HomeboardSharedImportStore.swift */; };
 		A07C44532C2D0AFAB30976F7 /* HomeboardNativeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 091D339CE592DED07FA6C6F6 /* HomeboardNativeApp.swift */; };
 		A26416FBC11601A983FE0654 /* homeboard-mark.png in Resources */ = {isa = PBXBuildFile; fileRef = 672F37334EE5BCC5C9714B2A /* homeboard-mark.png */; };
+		AB9AC27B37FC2213AA71196B /* SharedSearchMapComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F81ADC85D97CEA91F66B68F /* SharedSearchMapComponents.swift */; };
 		AC4B34D5EFF2EDD5917D87FC /* SharePreprocessor.js in Resources */ = {isa = PBXBuildFile; fileRef = C90FDA3407D91D48F3D10DF5 /* SharePreprocessor.js */; };
 		AC93FEA3832938FE343A2469 /* HomeboardAppleSignIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD120DC7D9A784D4E5AE23B2 /* HomeboardAppleSignIn.swift */; };
 		AD2DAE3F54FDC6E12EC53216 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 65FC9AAA1DE307DE8A4A3D50 /* content.js */; };
@@ -92,14 +96,13 @@
 		D21E5051CB5281EB7DD815EA /* CompactShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81DF93C8A044D0A8CE5D80A9 /* CompactShareViewController.swift */; };
 		D2DB7208B00DE95C08BE1A4C /* MessageDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 935B1CAA7F51461FC41E7DB8 /* MessageDispatcher.swift */; };
 		D731B1D11DDC222E9A30EFDD /* FinanceWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B424AB5BA7E45E379E40D56 /* FinanceWorkspaceView.swift */; };
-		D976E3309AD682890ABFA21B /* AdvisorSensitiveStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF80F81549A29E98A895992 /* AdvisorSensitiveStore.swift */; };
+		D8316BEF0802B97A9593B974 /* AppModel+ChatSafetyFinance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 765A061E1567F8FA1C32FCA2 /* AppModel+ChatSafetyFinance.swift */; };
 		DD73B582465029458AE91A20 /* SharedWorkspaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB8664666CC74BEDF9C807F6 /* SharedWorkspaceView.swift */; };
 		E43B1F338B6C534146F9BD36 /* HomeboardExtensionSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */; };
 		E5ADE81D14E97FFB8B2FAB6D /* SharePreprocessor.js in Resources */ = {isa = PBXBuildFile; fileRef = C90FDA3407D91D48F3D10DF5 /* SharePreprocessor.js */; };
-		E9915A425D456A69BAC8FEBF /* AdvisorDraftGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D7BEDA8E6D21D58CEC574EA /* AdvisorDraftGenerator.swift */; };
 		F0E38EF838CE4A52F313FD07 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 4E61E97384A9AFC7C18F3E63 /* manifest.json */; };
 		F109A7AD071A6E5861A32430 /* toolbar-icon.svg in Resources */ = {isa = PBXBuildFile; fileRef = 575C511E3BC5CCE16A232686 /* toolbar-icon.svg */; };
-		F482E9E7887E8FE94C3015B2 /* AdvisorOutcomeMemory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EDD59B95A2CA652F000CD51 /* AdvisorOutcomeMemory.swift */; };
+		F56831695DCABFB4746E5D2D /* AppModel+Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCE3E4627AF7BE9BC39F6806 /* AppModel+Onboarding.swift */; };
 		F5EEA5FB9B27310924110C71 /* content.js in Resources */ = {isa = PBXBuildFile; fileRef = 65FC9AAA1DE307DE8A4A3D50 /* content.js */; };
 		F7844558BD8DC715DB2DD24A /* HomeboardNativeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB7DEBE2189FA9D33A9FCF6A /* HomeboardNativeUITests.swift */; };
 /* End PBXBuildFile section */
@@ -180,18 +183,18 @@
 		00182302381C6788EBBE3764 /* HomeboardMacSafariExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HomeboardMacSafariExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		033D3C2F4D8AE62E4476C9B7 /* HomeboardBackgroundView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardBackgroundView.swift; sourceTree = "<group>"; };
 		06D1804AE923BECAF92C7D0A /* HomeboardActionExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HomeboardActionExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		08105F07815F8D3CAE57CDC9 /* AppModel+AuthAndSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+AuthAndSession.swift"; sourceTree = "<group>"; };
 		091D339CE592DED07FA6C6F6 /* HomeboardNativeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardNativeApp.swift; sourceTree = "<group>"; };
 		16454DD4523AE8F09B3F99E2 /* UITestFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestFixture.swift; sourceTree = "<group>"; };
 		2916E0269D17D65D0CA0E219 /* HomeboardNativeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardNativeTests.swift; sourceTree = "<group>"; };
+		2F81ADC85D97CEA91F66B68F /* SharedSearchMapComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSearchMapComponents.swift; sourceTree = "<group>"; };
 		3810EEB8B0BA423B327F9E93 /* MacDevicePairingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDevicePairingView.swift; sourceTree = "<group>"; };
 		3C193B56530767CD0B8E7D7F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		3CF80F81549A29E98A895992 /* AdvisorSensitiveStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvisorSensitiveStore.swift; sourceTree = "<group>"; };
 		40BB8E5C70D3404DFFB689B5 /* AccountOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountOnboardingView.swift; sourceTree = "<group>"; };
 		470A89AE5DC74258BBC83FD6 /* ShareBootProbe.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ShareBootProbe.m; sourceTree = "<group>"; };
 		498D5D70E76F58CA75874A53 /* HomeboardPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardPalette.swift; sourceTree = "<group>"; };
 		4AB61DA2FD0EAA808AE128B6 /* HomeboardNativeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = HomeboardNativeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4C7722106E8643B35B4B2A69 /* HomeboardMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HomeboardMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		4D7BEDA8E6D21D58CEC574EA /* AdvisorDraftGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvisorDraftGenerator.swift; sourceTree = "<group>"; };
 		4E61E97384A9AFC7C18F3E63 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
 		52BC4419FB3FD9C9031892FD /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		570ABFDFBBCB9AE752A46C4C /* HomeboardNativeCoreFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardNativeCoreFlowUITests.swift; sourceTree = "<group>"; };
@@ -206,8 +209,8 @@
 		694895D8A9A34B83955E91AB /* HomeboardExtensionSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardExtensionSync.swift; sourceTree = "<group>"; };
 		6B424AB5BA7E45E379E40D56 /* FinanceWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinanceWorkspaceView.swift; sourceTree = "<group>"; };
 		6BBB068E60C0E3275AC81447 /* HomeboardSharedImportStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardSharedImportStore.swift; sourceTree = "<group>"; };
-		6EDD59B95A2CA652F000CD51 /* AdvisorOutcomeMemory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvisorOutcomeMemory.swift; sourceTree = "<group>"; };
 		75ABDEBFAEECD3BDB1DD21E6 /* HomeboardModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardModels.swift; sourceTree = "<group>"; };
+		765A061E1567F8FA1C32FCA2 /* AppModel+ChatSafetyFinance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+ChatSafetyFinance.swift"; sourceTree = "<group>"; };
 		77B82ACD13CBDFA2AD002D44 /* icon-48.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-48.png"; sourceTree = "<group>"; };
 		7DE199D733F0E7B4BB625440 /* AppleAuthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleAuthView.swift; sourceTree = "<group>"; };
 		7FCF73F4F2AF7DB995DD6E0F /* icon-256.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-256.png"; sourceTree = "<group>"; };
@@ -220,27 +223,30 @@
 		958E86AF374173284BD9D79E /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = background.js; sourceTree = "<group>"; };
 		95FF9DA419A7DAEBA7D0961D /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
 		97DA211FEEB606D4D4145589 /* icon-128.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-128.png"; sourceTree = "<group>"; };
-		9823B166F6A5B12565336371 /* HomeboardNativeAdvisorChatUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardNativeAdvisorChatUITests.swift; sourceTree = "<group>"; };
 		9D7E7B312EBE2BAEFB4EC627 /* HomeboardActiveOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardActiveOffer.swift; sourceTree = "<group>"; };
+		A50455D91D009822D8FBA459 /* SharedGroupAndChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedGroupAndChatView.swift; sourceTree = "<group>"; };
 		A69FCB73F4C2B9E99A5B401A /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		AB788A13F9F06ED9AE027874 /* HomeboardListingIntelligence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardListingIntelligence.swift; sourceTree = "<group>"; };
 		AD120DC7D9A784D4E5AE23B2 /* HomeboardAppleSignIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardAppleSignIn.swift; sourceTree = "<group>"; };
+		B61572A490B8116D3E1B4BDD /* AppModel+PersistenceAndSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+PersistenceAndSync.swift"; sourceTree = "<group>"; };
 		B6F83B2EE14FB70C9556F3E2 /* InAppSafariView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InAppSafariView.swift; sourceTree = "<group>"; };
 		BB7DEBE2189FA9D33A9FCF6A /* HomeboardNativeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardNativeUITests.swift; sourceTree = "<group>"; };
 		C25971423FD6D046F19556CD /* CommuteEvidenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommuteEvidenceTests.swift; sourceTree = "<group>"; };
 		C90FDA3407D91D48F3D10DF5 /* SharePreprocessor.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = SharePreprocessor.js; sourceTree = "<group>"; };
 		C9F52927D18A60DB80024121 /* HomeboardAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardAPI.swift; sourceTree = "<group>"; };
 		CB8664666CC74BEDF9C807F6 /* SharedWorkspaceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedWorkspaceView.swift; sourceTree = "<group>"; };
+		CF72B1A65BB31F339D6576BF /* SharedListingDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedListingDetailView.swift; sourceTree = "<group>"; };
 		D07370B84F76D5F648CD6454 /* UITestFixtureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestFixtureTests.swift; sourceTree = "<group>"; };
 		D2CF740AFC2099E6B35681BD /* HomeboardNative.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = HomeboardNative.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D6BC158033945502CA476990 /* FixtureUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FixtureUITestCase.swift; sourceTree = "<group>"; };
 		DE6C34ACBEE63921623602E5 /* HomeboardCommuteService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeboardCommuteService.swift; sourceTree = "<group>"; };
+		E4CE425553BD1EEBDC2FE1D2 /* AppModel+BoardAndListings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+BoardAndListings.swift"; sourceTree = "<group>"; };
 		EA1F1A64964C190A30B424C5 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
-		EC91685B176A8C96751EF9D0 /* AdvisorCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvisorCardView.swift; sourceTree = "<group>"; };
-		ECB08524664C9C447B1ADA12 /* KeychainSensitiveStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainSensitiveStoreTests.swift; sourceTree = "<group>"; };
-		ECCA1195B39BB81562240A6C /* AdvisorReplyIntake.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdvisorReplyIntake.swift; sourceTree = "<group>"; };
+		EF0AD307CCD41049072C23FB /* SharedSettingsAndSafetyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSettingsAndSafetyView.swift; sourceTree = "<group>"; };
 		F194BDF57739A8DBAD19A911 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		F295596F10F6EAC1A894B424 /* icon-512.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-512.png"; sourceTree = "<group>"; };
+		F9677A0D529AC503CB6671AD /* SharedSearchMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedSearchMapView.swift; sourceTree = "<group>"; };
+		FCE3E4627AF7BE9BC39F6806 /* AppModel+Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Onboarding.swift"; sourceTree = "<group>"; };
 		FE0E3A817E9463914A3BA8C7 /* icon-96.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "icon-96.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -357,13 +363,13 @@
 			isa = PBXGroup;
 			children = (
 				40BB8E5C70D3404DFFB689B5 /* AccountOnboardingView.swift */,
-				EC91685B176A8C96751EF9D0 /* AdvisorCardView.swift */,
-				4D7BEDA8E6D21D58CEC574EA /* AdvisorDraftGenerator.swift */,
-				6EDD59B95A2CA652F000CD51 /* AdvisorOutcomeMemory.swift */,
-				ECCA1195B39BB81562240A6C /* AdvisorReplyIntake.swift */,
-				3CF80F81549A29E98A895992 /* AdvisorSensitiveStore.swift */,
 				7DE199D733F0E7B4BB625440 /* AppleAuthView.swift */,
 				A69FCB73F4C2B9E99A5B401A /* AppModel.swift */,
+				08105F07815F8D3CAE57CDC9 /* AppModel+AuthAndSession.swift */,
+				E4CE425553BD1EEBDC2FE1D2 /* AppModel+BoardAndListings.swift */,
+				765A061E1567F8FA1C32FCA2 /* AppModel+ChatSafetyFinance.swift */,
+				FCE3E4627AF7BE9BC39F6806 /* AppModel+Onboarding.swift */,
+				B61572A490B8116D3E1B4BDD /* AppModel+PersistenceAndSync.swift */,
 				5C9F3B2B705031CFD24F556D /* BoardShellView.swift */,
 				6B424AB5BA7E45E379E40D56 /* FinanceWorkspaceView.swift */,
 				9D7E7B312EBE2BAEFB4EC627 /* HomeboardActiveOffer.swift */,
@@ -378,6 +384,11 @@
 				3810EEB8B0BA423B327F9E93 /* MacDevicePairingView.swift */,
 				935B1CAA7F51461FC41E7DB8 /* MessageDispatcher.swift */,
 				EA1F1A64964C190A30B424C5 /* RootView.swift */,
+				A50455D91D009822D8FBA459 /* SharedGroupAndChatView.swift */,
+				CF72B1A65BB31F339D6576BF /* SharedListingDetailView.swift */,
+				2F81ADC85D97CEA91F66B68F /* SharedSearchMapComponents.swift */,
+				F9677A0D529AC503CB6671AD /* SharedSearchMapView.swift */,
+				EF0AD307CCD41049072C23FB /* SharedSettingsAndSafetyView.swift */,
 				CB8664666CC74BEDF9C807F6 /* SharedWorkspaceView.swift */,
 				16454DD4523AE8F09B3F99E2 /* UITestFixture.swift */,
 				95FF9DA419A7DAEBA7D0961D /* WelcomeView.swift */,
@@ -390,7 +401,6 @@
 			isa = PBXGroup;
 			children = (
 				D6BC158033945502CA476990 /* FixtureUITestCase.swift */,
-				9823B166F6A5B12565336371 /* HomeboardNativeAdvisorChatUITests.swift */,
 				570ABFDFBBCB9AE752A46C4C /* HomeboardNativeCoreFlowUITests.swift */,
 				BB7DEBE2189FA9D33A9FCF6A /* HomeboardNativeUITests.swift */,
 			);
@@ -410,7 +420,6 @@
 			children = (
 				C25971423FD6D046F19556CD /* CommuteEvidenceTests.swift */,
 				2916E0269D17D65D0CA0E219 /* HomeboardNativeTests.swift */,
-				ECB08524664C9C447B1ADA12 /* KeychainSensitiveStoreTests.swift */,
 				D07370B84F76D5F648CD6454 /* UITestFixtureTests.swift */,
 			);
 			path = HomeboardNativeTests;
@@ -731,7 +740,6 @@
 			files = (
 				72117B31EB6E6A12F4FCDFE6 /* CommuteEvidenceTests.swift in Sources */,
 				161DEA3227A9D911F9D15AC2 /* HomeboardNativeTests.swift in Sources */,
-				79C9371EF8DC63B339AFE592 /* KeychainSensitiveStoreTests.swift in Sources */,
 				BDD9844EDC35CAD4368FC2AE /* UITestFixtureTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -787,11 +795,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				8D3EEF8F7B5EA5DF48BA70ED /* AccountOnboardingView.swift in Sources */,
-				1DB81EA83E11A201EA7A3B76 /* AdvisorCardView.swift in Sources */,
-				E9915A425D456A69BAC8FEBF /* AdvisorDraftGenerator.swift in Sources */,
-				F482E9E7887E8FE94C3015B2 /* AdvisorOutcomeMemory.swift in Sources */,
-				08F9E9B09B6AE59364F48037 /* AdvisorReplyIntake.swift in Sources */,
-				D976E3309AD682890ABFA21B /* AdvisorSensitiveStore.swift in Sources */,
+				9DE71FD8F3DBADC9A09227FD /* AppModel+AuthAndSession.swift in Sources */,
+				27CD30C82EBE6BF0F5EB6688 /* AppModel+BoardAndListings.swift in Sources */,
+				D8316BEF0802B97A9593B974 /* AppModel+ChatSafetyFinance.swift in Sources */,
+				F56831695DCABFB4746E5D2D /* AppModel+Onboarding.swift in Sources */,
+				454492CF5E2312232824AE61 /* AppModel+PersistenceAndSync.swift in Sources */,
 				98B04B6882F97EF9687DEF67 /* AppModel.swift in Sources */,
 				2CFB096A80CAF30432EE29B1 /* AppleAuthView.swift in Sources */,
 				9EC8B1DEF7F409A954E248C7 /* BoardShellView.swift in Sources */,
@@ -812,6 +820,11 @@
 				72AC6E1E462E68DB7EC54788 /* MacDevicePairingView.swift in Sources */,
 				D2DB7208B00DE95C08BE1A4C /* MessageDispatcher.swift in Sources */,
 				6B21AEE54289EB5CFB66912F /* RootView.swift in Sources */,
+				124A9B0FF6F21472D0A75CBF /* SharedGroupAndChatView.swift in Sources */,
+				8B0C1911309AED7E6FEF3CBA /* SharedListingDetailView.swift in Sources */,
+				AB9AC27B37FC2213AA71196B /* SharedSearchMapComponents.swift in Sources */,
+				7EDA0C979E00688EA4FC2287 /* SharedSearchMapView.swift in Sources */,
+				2154B39048AFBD4E925C7C7C /* SharedSettingsAndSafetyView.swift in Sources */,
 				DD73B582465029458AE91A20 /* SharedWorkspaceView.swift in Sources */,
 				1E283618879F96B0621CC64B /* UITestFixture.swift in Sources */,
 				13394B035B15115A08AEEBEF /* WelcomeView.swift in Sources */,
@@ -823,7 +836,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				8DFFD86620BA89F818C96386 /* FixtureUITestCase.swift in Sources */,
-				2ABADFC14739AD453650A29D /* HomeboardNativeAdvisorChatUITests.swift in Sources */,
 				C0AB8E085FDAE0C1CCF061EA /* HomeboardNativeCoreFlowUITests.swift in Sources */,
 				F7844558BD8DC715DB2DD24A /* HomeboardNativeUITests.swift in Sources */,
 			);
@@ -960,7 +972,7 @@
 				CURRENT_PROJECT_VERSION = 25;
 				DEVELOPMENT_TEAM = 4SSAVHCM6U;
 				GENERATE_INFOPLIST_FILE = NO;
-				HOMEBOARD_API_BASE_URL = "https://real-estate-samyanmangat-6662s-projects.vercel.app";
+				HOMEBOARD_API_BASE_URL = "https://joinhomeboard.com";
 				INFOPLIST_FILE = HomeboardMacSafariExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -1287,7 +1299,7 @@
 				CURRENT_PROJECT_VERSION = 25;
 				DEVELOPMENT_TEAM = 4SSAVHCM6U;
 				GENERATE_INFOPLIST_FILE = NO;
-				HOMEBOARD_API_BASE_URL = "https://real-estate-samyanmangat-6662s-projects.vercel.app";
+				HOMEBOARD_API_BASE_URL = "https://joinhomeboard.com";
 				INFOPLIST_FILE = HomeboardMac/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -63,26 +63,19 @@ enum PendingBoardNotification {
 }
 
 enum NativeNotificationPresentationPolicy {
-  static let advisorTypes: Set<String> = [
-    "advisor_follow_up",
-    "advisor_group_nag",
-    "advisor_digest",
-  ]
-
   static let boardNotificationTypes: Set<String> = [
     "board_chat",
     "listing_change",
-    "negotiation_comp",
     "scam_warning",
   ]
 
-  static func shouldPresent(type: String?, advisorEnabled: Bool) -> Bool {
+  static func shouldPresent(type: String?) -> Bool {
     guard let type else { return true }
-    return advisorEnabled || !advisorTypes.contains(type)
+    return boardNotificationTypes.contains(type)
   }
 
-  static func shouldRouteToBoard(type: String, advisorEnabled: Bool) -> Bool {
-    boardNotificationTypes.contains(type) || (advisorEnabled && advisorTypes.contains(type))
+  static func shouldRouteToBoard(type: String) -> Bool {
+    boardNotificationTypes.contains(type)
   }
 }
 
@@ -123,10 +116,7 @@ final class HomeboardAppDelegate: NSObject, UIApplicationDelegate, UNUserNotific
     withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
   ) {
     let type = notification.request.content.userInfo["type"] as? String
-    guard NativeNotificationPresentationPolicy.shouldPresent(
-      type: type,
-      advisorEnabled: HomeboardConfig.advisorEnabled
-    ) else {
+    guard NativeNotificationPresentationPolicy.shouldPresent(type: type) else {
       completionHandler([])
       return
     }
@@ -140,10 +130,7 @@ final class HomeboardAppDelegate: NSObject, UIApplicationDelegate, UNUserNotific
   ) {
     let info = response.notification.request.content.userInfo
     if let type = info["type"] as? String,
-       NativeNotificationPresentationPolicy.shouldRouteToBoard(
-         type: type,
-         advisorEnabled: HomeboardConfig.advisorEnabled
-       ),
+       NativeNotificationPresentationPolicy.shouldRouteToBoard(type: type),
        let boardId = info["boardId"] as? String {
       PendingBoardNotification.store(boardId)
       DispatchQueue.main.async {

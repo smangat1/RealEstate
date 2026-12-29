@@ -5,7 +5,14 @@ import test from "node:test";
 import { inflateSync } from "node:zlib";
 
 const root = process.cwd();
-const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+const read = (path: string) => {
+  const group: Record<string, string[]> = {
+    "lib/board-data.ts": ['lib/board-mappers.ts', 'lib/board-scoring.ts', 'lib/board-members.ts', 'lib/board-listings.ts', 'lib/board-data.ts'],
+    "ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift": ['ios/HomeboardNative/HomeboardNative/Sources/AppModel.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+AuthAndSession.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+Onboarding.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+BoardAndListings.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+ChatSafetyFinance.swift', 'ios/HomeboardNative/HomeboardNative/Sources/AppModel+PersistenceAndSync.swift'],
+    "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift": ['ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapComponents.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedListingDetailView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedGroupAndChatView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedSettingsAndSafetyView.swift', 'ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift'],
+  };
+  return (group[path] ?? [path]).map((p) => readFileSync(resolve(root, p), "utf8")).join("\n");
+};
 
 function decodeRGBPNG(path: string) {
   const png = readFileSync(resolve(root, path));
@@ -301,7 +308,7 @@ test("notification permission is offered after auth and not buried in workspace 
   assert.match(app, /authorizationStatus == \.notDetermined/);
   assert.match(root, /Stay in sync with your board/);
   assert.match(root, /Turn on notifications/);
-  assert.match(root, /one daily Advisor digest/);
+  assert.match(root, /roommate messages and genuinely urgent listing or safety alerts/);
   assert.doesNotMatch(root, /new listings, roommate reactions, invitations/);
   assert.match(root, /if appModel\.showsPostAuthInvitePrompt/);
   assert.match(root, /PostAuthInvitePrompt\(\)/);

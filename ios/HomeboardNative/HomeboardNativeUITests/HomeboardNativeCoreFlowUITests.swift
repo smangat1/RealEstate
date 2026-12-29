@@ -169,21 +169,8 @@ final class HomeboardNativeCoreFlowUITests: FixtureUITestCase {
     wait("Chat mutation was not stored") { self.records("storedMessages").contains { $0["content"] as? String == text } }
     assertClean()
   }
-  func testWalletProgressAndFundTriggerWithoutOpeningPayment() {
-    launchFixture(["UITEST_WALLET_INACTIVE": "1"])
-    let progress = app.progressIndicators["homeboard.wallet.progress"]
-    reveal(progress, upwards: false)
-    XCTAssertTrue(progress.exists)
-    XCTAssertTrue(app.buttons["homeboard.wallet.fund"].exists)
-    XCTAssertFalse(app.otherElements["PaymentSheet"].exists)
-    assertClean()
-  }
-
-  func testAdvisorBetaFlagOffHidesActiveWalletAndKeepsRoommateChat() {
-    launchFixture(["HOMEBOARD_ADVISOR_ENABLED": "0"])
-    XCTAssertFalse(app.progressIndicators["homeboard.wallet.progress"].exists)
-    XCTAssertFalse(app.buttons["homeboard.wallet.fund"].exists)
-
+  func testRoommateChatPlaceholderAndMessageFlow() {
+    launchFixture()
     let field = app.textFields["homeboard.chat.field"]
     XCTAssertTrue(field.waitForExistence(timeout: 10))
     XCTAssertEqual(field.placeholderValue, "Message your roommates...")
@@ -194,17 +181,6 @@ final class HomeboardNativeCoreFlowUITests: FixtureUITestCase {
     wait("Roommate message was not stored") {
       self.records("storedMessages").contains { $0["content"] as? String == text }
     }
-    assertClean()
-  }
-
-  func testAdvisorBetaFlagOffHidesInactiveWallet() {
-    launchFixture([
-      "HOMEBOARD_ADVISOR_ENABLED": "0",
-      "UITEST_WALLET_INACTIVE": "1",
-    ])
-    XCTAssertFalse(app.progressIndicators["homeboard.wallet.progress"].exists)
-    XCTAssertFalse(app.buttons["homeboard.wallet.fund"].exists)
-    XCTAssertFalse(app.staticTexts["Advisor needs an active board week"].exists)
     assertClean()
   }
   func testSearchTabIsReachable() {

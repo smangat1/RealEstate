@@ -3,13 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 
-const mapSource = readFileSync(
-  resolve(
-    process.cwd(),
-    "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift",
-  ),
-  "utf8",
-);
+const mapSource = ["ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedSearchMapComponents.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedListingDetailView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedGroupAndChatView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedSettingsAndSafetyView.swift", "ios/HomeboardNative/HomeboardNative/Sources/SharedWorkspaceView.swift"].map((p) => readFileSync(resolve(process.cwd(), p), "utf8")).join("\n");
 
 const paletteSource = readFileSync(
   resolve(
@@ -56,10 +50,7 @@ const mobilePayloadSource = readFileSync(
   "utf8",
 );
 
-const boardDataSource = readFileSync(
-  resolve(process.cwd(), "lib/board-data.ts"),
-  "utf8",
-);
+const boardDataSource = ["lib/board-mappers.ts", "lib/board-scoring.ts", "lib/board-members.ts", "lib/board-listings.ts", "lib/board-data.ts"].map((p) => readFileSync(resolve(process.cwd(), p), "utf8")).join("\n");
 
 const mobileListingRouteSource = readFileSync(
   resolve(process.cwd(), "app/api/mobile/boards/[id]/listings/route.ts"),
@@ -128,8 +119,8 @@ test("empty listing states send users to sourced rentals without an offline-entr
   assert.doesNotMatch(mapSource, /No matching suggestions loaded/);
 
   const emptyState = mapSource.slice(
-    mapSource.indexOf("private struct SharedMapEmptyCard"),
-    mapSource.indexOf("private struct SharedRentalSource"),
+    mapSource.indexOf("struct SharedMapEmptyCard"),
+    mapSource.indexOf("struct SharedRentalSource"),
   );
   assert.doesNotMatch(emptyState, /showsAddListing|AddSharedListingSheet/);
 
@@ -399,8 +390,8 @@ test("comparison mode elevates top homes and keeps scores in Cards", () => {
   assert.match(mapSource, /SharedGroupCommuteComparisonButton/);
   assert.match(mapSource, /Label\("Compare group commutes", systemImage: "arrow\.triangle\.branch"\)/);
   const topControlBar = mapSource.slice(
-    mapSource.indexOf("private struct SharedSearchControlBar"),
-    mapSource.indexOf("private struct SharedGroupCommuteComparisonButton"),
+    mapSource.indexOf("struct SharedSearchControlBar"),
+    mapSource.indexOf("struct SharedGroupCommuteComparisonButton"),
   );
   assert.doesNotMatch(topControlBar, /onCompare|Compare map|Text\("Compare"\)/);
   assert.doesNotMatch(mapSource, /Label\("Priorities"/);

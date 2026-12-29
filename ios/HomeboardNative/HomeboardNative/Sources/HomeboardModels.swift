@@ -149,11 +149,6 @@ struct RentalProfile: Hashable, Codable {
     needsGuarantor: false,
     hasProofOfIncome: false
   )
-  var advisorFinancialMode: String? = nil
-  var advisorIncomeMultiple: String? = nil
-  var advisorCreditScore: String? = nil
-  var advisorSetupCompletedAt: String? = nil
-  var advisorSetupVersion: Int? = nil
 
   var completionRatio: Double {
     Double(completedFieldCount) / Double(requiredFieldCount)
@@ -663,7 +658,6 @@ struct BoardMessage: Identifiable, Hashable, Codable {
   var content: String
   var createdAt: String
   var replyToMessageId: String? = nil
-  var advisorPayload: AdvisorMessagePayload? = nil
 }
 
 enum ContentReportReason: String, CaseIterable, Identifiable, Codable {
@@ -694,356 +688,7 @@ struct BlockedUser: Identifiable, Hashable, Codable {
   var id: String { userId }
 }
 
-struct AdvisorMessagePayload: Hashable, Codable {
-  var messageId: String? = nil
-  var schemaVersion: Int? = nil
-  var type: String? = nil
-  var available: Bool? = nil
-  var state: String? = nil
-  var title: String? = nil
-  var summary: String? = nil
-  var originalCommand: String? = nil
-  var draftText: String = ""
-  var tone: String = "Professional"
-  var toggleOptions: [AdvisorToggleOption] = []
-  var executionStatus: String? = nil
-  var missingInputs: [String]? = nil
-  var promptVersion: String? = nil
-  var generationSource: String? = nil
-  var financialDisclosure: String? = nil
-  var acceptedAt: String? = nil
-  var clientGeneratedAt: String? = nil
-  var contact: ListingContactInfo? = nil
-  var context: AdvisorContext? = nil
-  /// The boardListingId of the listing this draft specifically targets.
-  var targetListingBoardId: String? = nil
-  /// Existing Advisor-card message used as local-only draft context for a chat reply.
-  var replyToMessageId: String? = nil
-  var templateId: String? = nil
-  var toneWasExplicit: Bool? = nil
-}
-
-extension AdvisorMessagePayload {
-  private enum CodingKeys: String, CodingKey {
-    case messageId
-    case schemaVersion
-    case type
-    case available
-    case state
-    case title
-    case summary
-    case originalCommand
-    case draftText
-    case tone
-    case toggleOptions
-    case executionStatus
-    case missingInputs
-    case promptVersion
-    case generationSource
-    case financialDisclosure
-    case acceptedAt
-    case clientGeneratedAt
-    case contact
-    case context
-    case targetListingBoardId
-    case replyToMessageId
-    case templateId
-    case toneWasExplicit
-  }
-
-  init(from decoder: Decoder) throws {
-    self.init()
-    guard let container = try? decoder.container(keyedBy: CodingKeys.self) else { return }
-
-    messageId = try? container.decodeIfPresent(String.self, forKey: .messageId)
-    schemaVersion = try? container.decodeIfPresent(Int.self, forKey: .schemaVersion)
-    type = try? container.decodeIfPresent(String.self, forKey: .type)
-    available = try? container.decodeIfPresent(Bool.self, forKey: .available)
-    state = try? container.decodeIfPresent(String.self, forKey: .state)
-    title = try? container.decodeIfPresent(String.self, forKey: .title)
-    summary = try? container.decodeIfPresent(String.self, forKey: .summary)
-    originalCommand = try? container.decodeIfPresent(String.self, forKey: .originalCommand)
-    draftText = (try? container.decodeIfPresent(String.self, forKey: .draftText)) ?? ""
-    tone = (try? container.decodeIfPresent(String.self, forKey: .tone)) ?? "Professional"
-    toggleOptions = (try? container.decodeIfPresent([AdvisorToggleOption].self, forKey: .toggleOptions)) ?? []
-    executionStatus = try? container.decodeIfPresent(String.self, forKey: .executionStatus)
-    missingInputs = try? container.decodeIfPresent([String].self, forKey: .missingInputs)
-    promptVersion = try? container.decodeIfPresent(String.self, forKey: .promptVersion)
-    generationSource = try? container.decodeIfPresent(String.self, forKey: .generationSource)
-    financialDisclosure = try? container.decodeIfPresent(String.self, forKey: .financialDisclosure)
-    acceptedAt = try? container.decodeIfPresent(String.self, forKey: .acceptedAt)
-    clientGeneratedAt = try? container.decodeIfPresent(String.self, forKey: .clientGeneratedAt)
-    contact = try? container.decodeIfPresent(ListingContactInfo.self, forKey: .contact)
-    context = try? container.decodeIfPresent(AdvisorContext.self, forKey: .context)
-    targetListingBoardId = try? container.decodeIfPresent(String.self, forKey: .targetListingBoardId)
-    replyToMessageId = try? container.decodeIfPresent(String.self, forKey: .replyToMessageId)
-    templateId = try? container.decodeIfPresent(String.self, forKey: .templateId)
-    toneWasExplicit = try? container.decodeIfPresent(Bool.self, forKey: .toneWasExplicit)
-  }
-}
-
-struct AdvisorToggleOption: Identifiable, Hashable, Codable {
-  var id: String
-  var label: String
-  var enabled: Bool
-  var required: Bool
-}
-
-struct AdvisorContext: Hashable, Codable {
-  var leverage: AdvisorLeverage?
-  var requirements: AdvisorRequirements?
-  var picker: AdvisorPickerContext? = nil
-}
-
-struct AdvisorPickerContext: Hashable, Codable {
-  var conversationStage: String
-  var listingHistory: [AdvisorListingHistory]
-  var boardFeedback: AdvisorFeedbackMemorySummary
-}
-
-struct AdvisorListingHistory: Hashable, Codable {
-  var boardListingId: String
-  var status: String
-  var templateId: String
-  var contactedAt: String?
-  var answered: Bool
-  var daysSinceContact: Int?
-}
-
-struct AdvisorFeedbackMemorySummary: Hashable, Codable {
-  var sampleSize: Int
-  var signals: [AdvisorFeedbackMemorySignal]
-}
-
-struct AdvisorFeedbackMemorySignal: Hashable, Codable {
-  var tone: String?
-  var templateId: String?
-  var signal: String
-  var reasonCode: String?
-  var count: Int
-}
-
-struct AdvisorLeverage: Hashable, Codable {
-  var memberCount: Int?
-  var applicationReadiness: AdvisorApplicationReadiness?
-  var activeOffers: [AdvisorActiveOffer]?
-  var strongestListings: [AdvisorStrongListing]?
-}
-
-struct AdvisorApplicationReadiness: Hashable, Codable {
-  var hasOfferLetter: Bool?
-  var hasProofOfIncome: Bool?
-  var needsGuarantor: Bool?
-}
-
-struct AdvisorActiveOffer: Hashable, Codable {
-  var label: String
-}
-
-struct AdvisorStrongListing: Hashable, Codable {
-  var boardListingId: String
-  var listing: String
-  var contact: ListingContactInfo? = nil
-  var rankingLabel: String? = nil
-  var fairnessScore: Double? = nil
-  var confidence: String? = nil
-}
-
-struct AdvisorRequirements: Hashable, Codable {
-  var budget: AdvisorBudgetRequirement?
-  var moveIn: String?
-  var locations: [String]?
-  var bedrooms: Double?
-  var mustHaves: [String]?
-  var dealbreakers: [String]?
-  var priorities: [String]?
-  var commuteDestinations: [String]?
-  var tensionFlags: [String]?
-}
-
-struct AdvisorBudgetRequirement: Hashable, Codable {
-  var minimum: Double?
-  var maximum: Double?
-  var stretchMaximum: Double?
-  var summary: String?
-}
-
-struct AdvisorFinancialStatus: Hashable, Codable {
-  var mine: AdvisorMemberFinancialStatus
-  var group: AdvisorGroupFinancialStatus
-}
-
-struct AdvisorMemberFinancialStatus: Hashable, Codable {
-  var annualIncomeMin: Int?
-  var annualIncomeMax: Int?
-  var creditScoreMin: Int?
-  var creditScoreMax: Int?
-  var disclosureMode: String
-  var promptCompletedAt: String?
-}
-
-struct AdvisorGroupFinancialStatus: Hashable, Codable {
-  var combinedAnnualIncomeMin: Int?
-  var combinedAnnualIncomeMax: Int?
-  var creditScoreMin: Int?
-  var creditScoreMax: Int?
-  var contributorCount: Int
-  var memberCount: Int
-
-  var hasCombinedRange: Bool {
-    combinedAnnualIncomeMin != nil
-      && combinedAnnualIncomeMax != nil
-      && creditScoreMin != nil
-      && creditScoreMax != nil
-      && contributorCount > 1
-  }
-}
-
-struct AdvisorWalletStatus: Hashable, Codable {
-  var rolling7DayTotalCents: Int
-  var thresholdCents: Int
-  var remainingCents: Int
-  var windowStartedAt: String
-  var subscription: AdvisorSubscriptionStatus
-  var testMode: Bool? = nil
-
-  var isTestMode: Bool {
-    testMode == true
-  }
-
-  var progressFraction: Double {
-    if isUnlocked { return 1.0 }
-    guard thresholdCents > 0 else { return 0 }
-    return min(1, max(0, Double(rolling7DayTotalCents) / Double(thresholdCents)))
-  }
-
-  var isUnlocked: Bool {
-    subscription.active
-  }
-}
-
-enum AdvisorWalletLoadState: Hashable {
-  case idle
-  case loading
-  case failed
-  case inactive
-  case active
-}
-
-struct AdvisorSubscriptionStatus: Hashable, Codable {
-  var active: Bool
-  var validUntil: String?
-}
-
-struct AdvisorApplicationDocumentStatus: Identifiable, Hashable, Codable {
-  var id: String
-  var label: String
-  var ready: Bool
-  var privacy: String
-}
-
-struct AdvisorApplicationPacket: Identifiable, Hashable, Codable {
-  var id: String { listingId }
-  var listingId: String
-  var listingName: String
-  var generatedAt: String
-  var finances: AdvisorGroupFinancialStatus
-  var financialStatement: String?
-  var documents: [AdvisorApplicationDocumentStatus]
-  var readyCount: Int
-  var totalCount: Int
-  var shareText: String
-}
-
-struct AdvisorPreferenceProposalChange: Identifiable, Hashable, Codable {
-  var id: String { field }
-  var field: String
-  var label: String
-  var before: String
-  var after: String
-}
-
-struct AdvisorPreferenceProposal: Identifiable, Hashable, Codable {
-  var id: String
-  var status: String
-  var changes: [AdvisorPreferenceProposalChange]
-  var createdAt: String
-}
-
-struct AdvisorReplyFacts: Hashable, Codable {
-  var available: Bool?
-  var mentionsApplication: Bool
-  var mentionsTour: Bool
-  var quotedPrice: Int?
-}
-
-struct AdvisorReplyAnalysis: Hashable, Codable {
-  var summary: String
-  var nextMove: String
-  var facts: AdvisorReplyFacts
-}
-
-struct AdvisorReplyThreadOption: Identifiable, Hashable, Codable {
-  var id: String
-  var outreachId: String
-  var advisorMessageId: String? = nil
-  var listingId: String
-  var listingName: String
-  var recipientName: String?
-  var method: String
-  var status: String
-  var contactedAt: String
-
-  var displayLabel: String {
-    guard let recipientName, !recipientName.isEmpty else { return listingName }
-    return "\(listingName) · \(recipientName)"
-  }
-}
-
-struct AdvisorReplyThreadsResponse: Decodable {
-  var threads: [AdvisorReplyThreadOption]
-}
-
-struct AdvisorReplyLog: Hashable, Codable {
-  var confirmationId: String?
-  var outreachId: String
-  var advisorMessageId: String? = nil
-  var listingId: String
-  var answeredAt: String
-  var duplicate: Bool
-  var followUpCancelled: Bool
-}
-
-struct AdvisorReplySubmissionResult: Hashable {
-  var analysis: AdvisorReplyAnalysis
-  var log: AdvisorReplyLog
-}
-
-struct AdvisorConfirmation: Identifiable, Equatable {
-  var id = UUID()
-  var message: String
-}
-
-enum AdvisorFeedbackReason: String, CaseIterable, Identifiable {
-  case wrongListing = "wrong_listing"
-  case wrongFact = "wrong_fact"
-  case notRelevant = "not_relevant"
-  case badTone = "bad_tone"
-  case other
-
-  var id: String { rawValue }
-  var label: String {
-    switch self {
-    case .wrongListing: "Wrong listing"
-    case .wrongFact: "Wrong fact"
-    case .notRelevant: "Not relevant"
-    case .badTone: "Bad tone"
-    case .other: "Other"
-    }
-  }
-}
-
-struct AdvisorListingRankChange: Identifiable, Equatable {
+struct ListingRankChange: Identifiable, Equatable {
   var id: String { listingId }
   var listingId: String
   var title: String
@@ -1054,8 +699,8 @@ struct AdvisorListingRankChange: Identifiable, Equatable {
   var hasHardFailure: Bool
 }
 
-struct AdvisorListingRankingUpdate: Equatable {
-  var changes: [AdvisorListingRankChange]
+struct ListingRankingUpdate: Equatable {
+  var changes: [ListingRankChange]
   var topListingTitle: String?
 
   var message: String {
@@ -1065,7 +710,7 @@ struct AdvisorListingRankingUpdate: Equatable {
   }
 }
 
-enum AdvisorListingRanker {
+enum ListingRanker {
   private struct RankedListing {
     var listing: ListingPreview
     var score: Int
@@ -1110,13 +755,13 @@ enum AdvisorListingRanker {
     listings: [ListingPreview],
     oldProfile: RentalProfile,
     newProfile: RentalProfile
-  ) -> AdvisorListingRankingUpdate {
+  ) -> ListingRankingUpdate {
     let oldRanked = ranked(listings, profile: oldProfile)
     let newRanked = ranked(listings, profile: newProfile)
     let oldByID = Dictionary(uniqueKeysWithValues: oldRanked.map { ($0.listing.id, $0) })
-    let changes = newRanked.compactMap { current -> AdvisorListingRankChange? in
+    let changes = newRanked.compactMap { current -> ListingRankChange? in
       guard let previous = oldByID[current.listing.id], previous.rank != current.rank else { return nil }
-      return AdvisorListingRankChange(
+      return ListingRankChange(
         listingId: current.listing.id,
         title: current.listing.title,
         oldRank: previous.rank,
@@ -1126,7 +771,7 @@ enum AdvisorListingRanker {
         hasHardFailure: (current.listing.analysis?.hardFailureCount ?? 0) > 0
       )
     }
-    return AdvisorListingRankingUpdate(changes: changes, topListingTitle: newRanked.first?.listing.title)
+    return ListingRankingUpdate(changes: changes, topListingTitle: newRanked.first?.listing.title)
   }
 
   static func scoreRelevantPreferencesChanged(from old: RentalProfile, to new: RentalProfile) -> Bool {
@@ -1197,48 +842,6 @@ struct BoardExpenseLedger: Hashable, Codable {
   var splitMode: String
   var expenses: [BoardExpense]
   var balances: [BoardExpenseBalance]
-}
-
-struct AdvisorRoomInput: Identifiable, Hashable, Codable {
-  var id: String
-  var name: String
-  var adjustment: Int
-}
-
-struct AdvisorRoomAssignment: Identifiable, Hashable, Codable {
-  var id: String { roomId }
-  var memberId: String
-  var memberName: String
-  var roomId: String
-  var roomName: String
-  var monthlyRent: Int
-  var withinComfortRange: Bool
-}
-
-struct AdvisorRoomAssignmentResult: Hashable, Codable {
-  var assignments: [AdvisorRoomAssignment]
-  var totalRent: Int
-  var warnings: [String]
-  var method: String
-}
-
-struct TourAvailabilityWindow: Identifiable, Hashable, Codable {
-  var id: String { "\(start)|\(end)" }
-  var start: String
-  var end: String
-}
-
-struct TourAvailabilityMember: Identifiable, Hashable, Codable {
-  var id: String { memberId }
-  var memberId: String
-  var name: String
-  var isCurrentUser: Bool
-  var windows: [TourAvailabilityWindow]
-}
-
-struct TourAvailabilityPayload: Hashable, Codable {
-  var members: [TourAvailabilityMember]
-  var sharedWindows: [TourAvailabilityWindow]
 }
 
 // ──────────────────────────────────────────────────
